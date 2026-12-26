@@ -10,13 +10,15 @@ export type Car = {
   gearbox: string; body: BodyType; seats: number; doors: number; power: number | null; color: string; city: string;
   description: string; features: string[]; rent_price: number | null; deposit: number | null; sale_price: number | null;
   status: CarStatus; created_at: string; photos: string[];
+  /** Retour prévu si la voiture est en location aujourd'hui, sinon null. */
+  until: string | null; rented_until: string | null;
   rating: number | null; reviews: number; owner_name: string; owner_kind: User["kind"];
 };
 export type RequestStatus = "pending" | "accepted" | "refused" | "cancelled";
 export type Req = {
   id: number; token: string; ref: string; car_id: number; type: "rent" | "buy"; user_id: number | null;
   name: string; email: string; phone: string; start_date: string | null; end_date: string | null; visit_date: string | null;
-  total: number; status: RequestStatus; created_at: string; client_seen: string; owner_seen: string;
+  total: number; status: RequestStatus; created_at: string; client_seen: string; owner_seen: string; returned_on: string | null;
 };
 export type ReqRow = Req & { car: Car; unread: number };
 export type Message = { id: number; request_id: number; sender: "client" | "owner"; body: string; created_at: string };

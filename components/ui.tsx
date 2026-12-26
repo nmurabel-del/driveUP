@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { Check, CircleAlert, Star } from "lucide-react";
-import type { RequestStatus, Result } from "@/lib/types";
+import type { Car, RequestStatus, Result } from "@/lib/types";
 import type { Mode } from "@/lib/constants";
-import { euro } from "@/lib/format";
+import { dateShort, fcfa, rentalPhase } from "@/lib/format";
 
 export function Price({ mode, value, className = "" }: { mode: Mode; value: number; className?: string }) {
-  return <span className={`num whitespace-nowrap font-medium ${className}`}>{euro(value)}{mode === "louer" && <span className="text-[0.85em] font-normal text-muted"> par jour</span>}</span>;
+  return <span className={`num whitespace-nowrap font-medium ${className}`}>{fcfa(value)}{mode === "louer" && <span className="text-[0.85em] font-normal text-muted"> par jour</span>}</span>;
 }
 
 export function Rating({ value, count, short }: { value: number | null; count: number; short?: boolean }) {
@@ -34,9 +34,17 @@ const STATUS: Record<RequestStatus, [string, string]> = {
   pending: ["En attente", "bg-accent-soft text-accent-ink"], accepted: ["Acceptée", "bg-[#e3f2ea] text-[#0f5c36]"],
   refused: ["Refusée", "bg-[#fbeaea] text-[#9d1c1c]"], cancelled: ["Annulée", "bg-surface text-second"],
 };
-export const StatusTag = ({ status }: { status: RequestStatus }) => (
-  <span className={`inline-block rounded-md px-2.5 py-1 text-[14px] font-medium leading-tight ${STATUS[status][1]}`}>{STATUS[status][0]}</span>
-);
+const Tag = ({ label, tone }: { label: string; tone: string }) => <span className={`inline-block rounded-md px-2.5 py-1 text-[14px] font-medium leading-tight ${tone}`}>{label}</span>;
+export function StatusTag({ req }: { req: Parameters<typeof rentalPhase>[0] }) {
+  const p = rentalPhase(req);
+  const [label, tone] = p === "now" ? ["En location", STATUS.pending[1]] : p === "over" ? ["Terminée", STATUS.cancelled[1]] : STATUS[req.status];
+  return <Tag label={label} tone={tone} />;
+}
+export function CarTag({ car }: { car: Pick<Car, "status" | "until"> }) {
+  if (car.status === "sold") return <Tag label="Vendue" tone="bg-ink text-white" />;
+  if (car.until) return <Tag label={`En location jusqu’au ${dateShort(car.until)}`} tone={STATUS.pending[1]} />;
+  return car.status === "paused" ? <Tag label="En pause" tone={STATUS.cancelled[1]} /> : <Tag label="En ligne" tone={STATUS.accepted[1]} />;
+}
 
 export const FormError = ({ children }: { children?: string | null }) =>
   children ? (

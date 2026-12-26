@@ -6,7 +6,7 @@ import { Booking } from "@/components/booking";
 import { CarCard } from "@/components/car-card";
 import { Gallery } from "@/components/gallery";
 import { Reviews } from "@/components/reviews";
-import { Price, Rating } from "@/components/ui";
+import { CarTag, Price, Rating } from "@/components/ui";
 import { currentUser } from "@/lib/auth";
 import { BODIES, type Mode } from "@/lib/constants";
 import { isDate, num, today } from "@/lib/format";
@@ -49,8 +49,9 @@ export default async function Page({ params, searchParams }: P) {
             <h1 className="title-page">{car.brand} {car.model}</h1>
             {car.version && <p className="mt-1 text-lg text-second">{car.version}</p>}
             <p className="mb-6 mt-3 flex flex-wrap items-center gap-x-5 gap-y-1"><span className="flex items-center gap-1.5"><MapPin size={18} aria-hidden />{car.city}</span><Rating value={car.rating} count={car.reviews} /></p>
-            {car.status === "sold" ? <p className="rounded-card bg-surface p-6 text-lg font-medium">Ce véhicule est vendu.</p>
-              : mine ? <div className="flex flex-wrap gap-2 text-2xl">{car.rent_price != null && <Price mode="louer" value={car.rent_price} />}{car.sale_price != null && <Price mode="acheter" value={car.sale_price} />}</div>
+            {!mine && car.status === "active" && car.until && car.rent_price != null && <div className="mb-4 rounded-card bg-accent-soft p-4"><CarTag car={car} /><p className="mt-1">Vous pouvez déjà la réserver pour une date suivante.</p></div>}
+            {car.status === "sold" ? <div className="rounded-card bg-surface p-6"><p className="text-xl font-medium">Cette voiture est vendue</p><Link className="btn btn-main mt-4" href={`/vehicules?mode=acheter&type=${car.body}`}>Voir des voitures semblables</Link></div>
+              : mine ? <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-2xl"><CarTag car={car} />{car.rent_price != null && <Price mode="louer" value={car.rent_price} />}{car.sale_price != null && <Price mode="acheter" value={car.sale_price} />}</div>
               : <Booking car={{ id: car.id, rent_price: car.rent_price, sale_price: car.sale_price, deposit: car.deposit }} busy={busyRanges(car.id)} today={T} initial={{ mode, ...dates }}
                   user={user && { name: user.name, email: user.email, phone: user.phone }} />}
           </div>

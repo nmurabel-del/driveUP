@@ -23,8 +23,8 @@ export function Hero({ today }: { today: string }) {
         <picture>
           <source media="(max-width: 640px)" srcSet="/scenes/route-mobile.webp" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/scenes/route.webp" alt="Une voiture prend la route vers les collines au coucher du soleil" width={2132} height={1733} fetchPriority="high"
-            className="settle absolute inset-0 h-full w-full object-cover object-bottom sm:object-[50%_45%] lg:object-[50%_38%]" />
+          <img src="/scenes/route.webp" alt="Un pick-up soulève la poussière d’une piste de terre rouge, entre les arbres" width={2200} height={1936} fetchPriority="high"
+            className="settle absolute inset-0 h-full w-full object-cover object-[50%_60%] sm:object-[50%_62%] lg:object-[50%_66%]" />
         </picture>
         {/* Assombrit le ciel derrière le texte, rien d'autre */}
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(28_25_23/.72),rgb(28_25_23/.38)_38%,transparent_62%),linear-gradient(90deg,rgb(28_25_23/.35),transparent_45%)]" />
@@ -46,7 +46,7 @@ export function Hero({ today }: { today: string }) {
             {(["louer", "acheter"] as const).map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>{m === "louer" ? "Louer" : "Acheter"}</button>)}
           </div>
           <div className="mt-2 flex flex-col gap-1 lg:flex-row lg:items-center">
-            <label className={`${cell} lg:w-[27%]`}><span className={cap}>Ville</span><input name="ville" list="villes" placeholder="Toute la France" autoComplete="off" className={input} /></label>
+            <label className={`${cell} lg:w-[27%]`}><span className={cap}>Ville</span><input name="ville" list="villes" placeholder="Tout le Congo" autoComplete="off" className={input} /></label>
             <datalist id="villes">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
             {mode === "louer" ? (
               <div key="louer" className="swap grid flex-1 grid-cols-2 items-center lg:grid-cols-[1fr_72px_1fr]">
@@ -56,8 +56,8 @@ export function Hero({ today }: { today: string }) {
               </div>
             ) : (
               <div key="acheter" className="swap grid flex-1 grid-cols-2 items-center">
-                <label className={cell}><span className={cap}>Marque ou modèle</span><input name="q" placeholder="Volkswagen Polo" className={input} /></label>
-                <label className={cell}><span className={cap}>Budget maximum</span><input name="prix" type="number" min={100} step={100} inputMode="numeric" placeholder="15 000 €" className={input} /></label>
+                <label className={cell}><span className={cap}>Marque ou modèle</span><input name="q" placeholder="Toyota Corolla" className={input} /></label>
+                <label className={cell}><span className={cap}>Budget maximum</span><input name="prix" type="number" min={0} step={50000} inputMode="numeric" placeholder="8 000 000 FCFA" className={input} /></label>
               </div>
             )}
             <button className="btn btn-main min-h-14 px-7 text-[17px]"><Search size={18} strokeWidth={1.75} aria-hidden />Rechercher</button>

@@ -4,10 +4,15 @@ import { BODIES, FUELS, GEARBOXES, type Mode } from "./constants";
 import { fold, isDate, today } from "./format";
 import type { Car, Message, Req, ReqRow, Review, User } from "./types";
 
+/** Une location acceptée occupe la voiture jusqu'au retour, prévu ou anticipé. */
+const BUSY = "r.car_id = c.id AND r.type = 'rent' AND r.status = 'accepted' AND r.returned_on IS NULL";
+const TODAY = "date('now','+1 hour')"; // heure du Congo
 const CAR = `SELECT c.*, COALESCE(u.company, u.name) AS owner_name, u.kind AS owner_kind,
   (SELECT AVG(rating) FROM reviews r WHERE r.car_id = c.id) AS rating,
   (SELECT COUNT(*) FROM reviews r WHERE r.car_id = c.id) AS reviews,
   (SELECT json_group_array(url) FROM (SELECT url FROM photos p WHERE p.car_id = c.id ORDER BY position)) AS photos
+  , NULLIF(MAX(IIF(c.rented_until >= ${TODAY}, c.rented_until, ''),
+    COALESCE((SELECT MAX(r.end_date) FROM requests r WHERE ${BUSY} AND ${TODAY} BETWEEN r.start_date AND r.end_date), '')), '') AS until
   FROM cars c JOIN users u ON u.id = c.owner_id`;
 type Raw = Omit<Car, "photos" | "features"> & { photos: string; features: string; search?: string };
 const toCar = ({ search: _, ...r }: Raw): Car => ({ ...r, photos: JSON.parse(r.photos), features: JSON.parse(r.features) });
@@ -48,12 +53,12 @@ export function searchCars(f: Filters) {
   if (f.annee) { w.push("c.year >= ?"); a.push(f.annee); }
   if (f.places) { w.push("c.seats >= ?"); a.push(f.places); }
   if (f.du && f.au) {
-    w.push(`NOT EXISTS (SELECT 1 FROM requests r WHERE r.car_id = c.id AND r.type = 'rent' AND r.status = 'accepted'
-      AND r.start_date <= ? AND r.end_date >= ?)`);
-    a.push(f.au, f.du);
+    w.push(`NOT EXISTS (SELECT 1 FROM requests r WHERE ${BUSY} AND r.start_date <= ? AND r.end_date >= ?)
+      AND (c.rented_until IS NULL OR c.rented_until < ?)`);
+    a.push(f.au, f.du, f.du);
   }
   const where = w.join(" AND ");
-  const order = { prix: price, "prix-desc": `${price} DESC`, km: "c.km", note: "rating DESC NULLS LAST" }[f.tri] ?? "c.created_at DESC";
+  const order = { prix: price, "prix-desc": `${price} DESC`, km: "c.km", note: "rating DESC NULLS LAST" }[f.tri] ?? "(until IS NOT NULL), c.created_at DESC";
   const total = (db().prepare(`SELECT COUNT(*) n FROM cars c JOIN users u ON u.id = c.owner_id WHERE ${where}`).get(...a) as { n: number }).n;
   const cars = (db().prepare(`${CAR} WHERE ${where} ORDER BY ${order}, c.id DESC LIMIT ? OFFSET ?`)
     .all(...a, PER_PAGE, (f.page - 1) * PER_PAGE) as Raw[]).map(toCar);
@@ -62,28 +67,32 @@ export function searchCars(f: Filters) {
 
 export const latestCars = (mode: Mode, n: number) =>
   (db().prepare(`${CAR} WHERE c.status = 'active' AND ${mode === "louer" ? "c.rent_price" : "c.sale_price"} IS NOT NULL
-    ORDER BY c.created_at DESC, c.id DESC LIMIT ?`).all(n) as Raw[]).map(toCar);
+    ORDER BY (until IS NOT NULL), c.created_at DESC, c.id DESC LIMIT ?`).all(n) as Raw[]).map(toCar);
 export function getCar(id: number) {
   const r = Number.isInteger(id) ? (db().prepare(`${CAR} WHERE c.id = ?`).get(id) as Raw | undefined) : undefined;
   return r ? toCar(r) : null;
 }
 export const carsByIds = (ids: number[]) =>
-  ids.length ? (db().prepare(`${CAR} WHERE c.id IN (${ids.map(() => "?")}) AND c.status = 'active'`).all(...ids) as Raw[]).map(toCar) : [];
+  ids.length ? (db().prepare(`${CAR} WHERE c.id IN (${ids.map(() => "?")}) AND c.status != 'paused'`).all(...ids) as Raw[]).map(toCar) : [];
 export const carsOf = (ownerId: number, onlyActive = false) =>
-  (db().prepare(`${CAR} WHERE c.owner_id = ? ${onlyActive ? "AND c.status = 'active'" : ""} ORDER BY c.created_at DESC, c.id DESC`)
+  (db().prepare(`${CAR} WHERE c.owner_id = ? ${onlyActive ? "AND c.status = 'active'" : ""} ORDER BY (c.status = 'sold'), c.created_at DESC, c.id DESC`)
     .all(ownerId) as Raw[]).map(toCar);
 export const similarCars = (car: Car, mode: Mode) =>
   (db().prepare(`${CAR} WHERE c.status = 'active' AND c.id != ? AND ${mode === "louer" ? "c.rent_price" : "c.sale_price"} IS NOT NULL
-    ORDER BY (c.body = ?) + (c.city = ?) DESC, c.created_at DESC LIMIT 3`).all(car.id, car.body, car.city) as Raw[]).map(toCar);
+    ORDER BY (until IS NOT NULL), (c.body = ?) + (c.city = ?) DESC, c.created_at DESC LIMIT 3`).all(car.id, car.body, car.city) as Raw[]).map(toCar);
 export function bodyCounts() {
   const rows = db().prepare(`SELECT body, COUNT(rent_price) AS louer, COUNT(sale_price) AS acheter FROM cars WHERE status = 'active' GROUP BY body`)
     .all() as { body: string; louer: number; acheter: number }[];
   return Object.fromEntries(rows.map((r) => [r.body, { louer: r.louer, acheter: r.acheter }]));
 }
 
-export const busyRanges = (carId: number) =>
-  db().prepare(`SELECT start_date AS start, end_date AS end FROM requests WHERE car_id = ? AND type = 'rent' AND status = 'accepted'
-    AND end_date >= ? ORDER BY start_date`).all(carId, today()) as { start: string; end: string }[];
+export function busyRanges(carId: number) {
+  const T = today();
+  const rows = db().prepare(`SELECT r.start_date AS start, r.end_date AS end FROM requests r JOIN cars c ON c.id = r.car_id WHERE c.id = ? AND ${BUSY}
+    AND r.end_date >= ? ORDER BY r.start_date`).all(carId, T) as { start: string; end: string }[];
+  const { rented_until: until } = db().prepare("SELECT rented_until FROM cars WHERE id = ?").get(carId) as { rented_until: string | null };
+  return until && until >= T ? [{ start: T, end: until }, ...rows] : rows;
+}
 
 export const publicUser = (id: number) =>
   (db().prepare("SELECT id, kind, name, company, city, about, created_at FROM users WHERE id = ?").get(id) as

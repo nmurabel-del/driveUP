@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import { createRequest } from "@/lib/actions";
-import type { Mode } from "@/lib/constants";
-import { addDays, dateShort, euro, plural, rentalDays } from "@/lib/format";
+import { LIMITS, type Mode } from "@/lib/constants";
+import { addDays, dateShort, fcfa, num, plural, rentalDays } from "@/lib/format";
 import { Calendar } from "./calendar";
 import { RouteLine } from "./route-line";
 import { ActionForm, ContactFields, Price } from "./ui";
@@ -47,9 +47,9 @@ export function Booking({ car, busy, today, initial, user }: Props) {
             {start && (
               <>
                 <dl className="mt-4 space-y-2 border-t border-line pt-4">
-                  <div className="flex justify-between"><dt>{euro(car.rent_price!)} × {plural(days, "jour")}</dt><dd>{euro(days * car.rent_price!)}</dd></div>
-                  {!!car.deposit && <div className="flex justify-between text-second"><dt>Caution, rendue au retour</dt><dd>{euro(car.deposit)}</dd></div>}
-                  <div className="flex justify-between text-xl font-medium"><dt>À payer</dt><dd>{euro(days * car.rent_price!)}</dd></div>
+                  <div className="flex justify-between"><dt>{fcfa(car.rent_price!)} × {plural(days, "jour")}</dt><dd>{fcfa(days * car.rent_price!)}</dd></div>
+                  {!!car.deposit && <div className="flex justify-between text-second"><dt>Caution, rendue au retour</dt><dd>{fcfa(car.deposit)}</dd></div>}
+                  <div className="flex justify-between text-xl font-medium"><dt>À payer</dt><dd>{fcfa(days * car.rent_price!)}</dd></div>
                 </dl>
                 <ActionForm key="rent" action={createRequest} submit="Demander à réserver" pending="Envoi de votre demande…" className="mt-5 space-y-4">
                   <input type="hidden" name="car_id" value={car.id} /><input type="hidden" name="type" value="rent" />
@@ -68,7 +68,7 @@ export function Booking({ car, busy, today, initial, user }: Props) {
               <input type="hidden" name="car_id" value={car.id} /><input type="hidden" name="type" value="buy" />
               <div className="grid grid-cols-2 gap-3">
                 <label className="min-w-0"><span className="label">Jour de visite</span><input type="date" name="visit" min={today} max={addDays(today, 90)} className="field" /></label>
-                <label className="min-w-0"><span className="label">Votre offre</span><input type="number" name="offer" min={100} inputMode="numeric" placeholder={`${car.sale_price}`} className="field" /></label>
+                <label className="min-w-0"><span className="label">Votre offre (FCFA)</span><input type="number" name="offer" min={LIMITS.sale[0]} inputMode="numeric" placeholder={num(car.sale_price!)} className="field" /></label>
               </div>
               <p className="hint">Laissez l’offre vide pour acheter au prix affiché.</p>
               <ContactFields user={user} />

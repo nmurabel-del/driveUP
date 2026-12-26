@@ -76,7 +76,7 @@ export function Footer() {
   return (
     <footer className="mt-24 border-t border-line">
       <div className="wrap flex flex-col gap-10 py-14 md:flex-row md:justify-between">
-        <div><Logo /><p className="mt-4 max-w-[34ch] text-second">Des voitures à louer ou à acheter, proposées par des particuliers et des professionnels</p></div>
+        <div><Logo /><p className="mt-4 max-w-[34ch] text-second">Des voitures à louer ou à acheter, partout au Congo, proposées par des particuliers et des professionnels</p></div>
         <div className="grid grid-cols-2 gap-x-16 gap-y-3">
           <Link className={l} href="/vehicules?mode=louer">Louer une voiture</Link><Link className={l} href="/deposer">Déposer une annonce</Link>
           <Link className={l} href="/vehicules?mode=acheter">Acheter une voiture</Link><Link className={l} href="/espace">Gérer mes annonces</Link>

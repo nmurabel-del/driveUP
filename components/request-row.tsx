@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { dateShort, euro } from "@/lib/format";
+import { dateShort, fcfa } from "@/lib/format";
 import type { ReqRow } from "@/lib/types";
 import { CarImage } from "./car-card";
 import { StatusTag } from "./ui";
@@ -12,9 +12,9 @@ export function RequestRow({ r, href, by }: { r: ReqRow; href: string; by?: stri
         <span className="min-w-0 flex-1">
           <span className="block text-xl font-medium leading-tight">{r.car.brand} {r.car.model}</span>
           <span className="block text-second">{by && `${by}, `}{r.type === "rent" ? (r.start_date === r.end_date ? `le ${dateShort(r.start_date!)}` : `du ${dateShort(r.start_date!)} au ${dateShort(r.end_date!)}`) : r.visit_date ? `visite le ${dateShort(r.visit_date)}` : "visite à convenir"}</span>
-          <span className="block font-medium">{r.type === "rent" ? "Location" : "Achat"}, {euro(r.total)}</span>
+          <span className="block font-medium">{r.type === "rent" ? "Location" : "Achat"}, {fcfa(r.total)}</span>
         </span>
-        <span className="flex flex-col items-end gap-2"><StatusTag status={r.status} />
+        <span className="flex flex-col items-end gap-2"><StatusTag req={r} />
           {r.unread > 0 && <span className="rounded-md bg-ink px-2 py-0.5 text-[14px] font-medium text-white">{r.unread} non lu{r.unread > 1 && "s"}</span>}</span>
       </Link>
     </li>

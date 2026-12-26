@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ImagePlus, Star, Trash2 } from "lucide-react";
 import { saveCar } from "@/lib/actions";
-import { BODIES, BRANDS, CITIES, COLOR_HEX, COLORS, FEATURES, FUELS, GEARBOXES, MAX_PHOTOS, type BodyType } from "@/lib/constants";
+import { BODIES, BRANDS, CITIES, COLOR_HEX, COLORS, FEATURES, FUELS, GEARBOXES, LIMITS, MAX_PHOTOS, type BodyType } from "@/lib/constants";
 import type { Car } from "@/lib/types";
 import { CarCard } from "./car-card";
 import { ContactFields, Field, FormError } from "./ui";
@@ -95,9 +95,9 @@ export function ListingForm({ car, logged, city }: { car?: Car; logged: boolean;
 
         <div {...box(0)}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Marque" list="marques" required maxLength={40} placeholder="Volkswagen" autoComplete="off" {...bind("brand")} />
+            <Field label="Marque" list="marques" required maxLength={40} placeholder="Toyota" autoComplete="off" {...bind("brand")} />
             <datalist id="marques">{BRANDS.map((b) => <option key={b} value={b} />)}</datalist>
-            <Field label="Modèle" required maxLength={40} placeholder="Polo" autoComplete="off" {...bind("model")} />
+            <Field label="Modèle" required maxLength={40} placeholder="Corolla" autoComplete="off" {...bind("model")} />
           </div>
           {chips("body", "Type de véhicule", Object.entries(BODIES))}
           {chips("color", "Couleur", COLORS.map((c) => [c, <span key={c} className="flex items-center gap-2"><span className="size-5 rounded-full border border-black/20" style={{ background: COLOR_HEX[c] }} />{c}</span>]))}
@@ -108,12 +108,12 @@ export function ListingForm({ car, logged, city }: { car?: Car; logged: boolean;
           {chips("fuel", "Énergie", FUELS.map((x) => [x, x]))}
           {chips("gearbox", "Boîte de vitesses", GEARBOXES.map((x) => [x, x]))}
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <Field label="Places" type="number" min={1} max={9} required {...bind("seats")} />
+            <Field label="Places" type="number" min={1} max={30} required {...bind("seats")} />
             <Field label="Portes" type="number" min={2} max={5} required {...bind("doors")} />
             <Field label="Puissance (ch)" type="number" min={1} max={2000} placeholder="Facultatif" {...bind("power")} />
             <Field label="Version" maxLength={60} placeholder="Facultatif" {...bind("version")} />
           </div>
-          <Field label="Ville où se trouve la voiture" list="villes-depot" required maxLength={60} placeholder="Lyon" autoComplete="off" {...bind("city")} />
+          <Field label="Ville où se trouve la voiture" list="villes-depot" required maxLength={60} placeholder="Brazzaville" autoComplete="off" {...bind("city")} />
           <datalist id="villes-depot">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
         </div>
 
@@ -122,13 +122,13 @@ export function ListingForm({ car, logged, city }: { car?: Car; logged: boolean;
           <div className={`rounded-card border p-5 ${v.rent ? "border-accent" : "border-line"}`}>
             <label className="flex cursor-pointer items-center gap-3 text-xl font-medium"><input type="checkbox" name="rent" checked={v.rent} onChange={(e) => set("rent", e.target.checked)} className="size-6 accent-accent" />Je la loue</label>
             {v.rent && <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <Field label="Prix par jour (€)" type="number" inputMode="numeric" min={5} max={5000} required placeholder="35" {...bind("rent_price")} />
-              <Field label="Caution (€)" type="number" inputMode="numeric" min={0} max={20000} hint="Rendue au retour du véhicule." {...bind("deposit")} />
+              <Field label="Prix par jour (FCFA)" type="number" inputMode="numeric" min={LIMITS.rent[0]} max={LIMITS.rent[1]} required placeholder="35000" {...bind("rent_price")} />
+              <Field label="Caution (FCFA)" type="number" inputMode="numeric" min={0} max={LIMITS.deposit[1]} hint="Rendue au retour du véhicule." {...bind("deposit")} />
             </div>}
           </div>
           <div className={`rounded-card border p-5 ${v.sale ? "border-accent" : "border-line"}`}>
             <label className="flex cursor-pointer items-center gap-3 text-xl font-medium"><input type="checkbox" name="sale" checked={v.sale} onChange={(e) => set("sale", e.target.checked)} className="size-6 accent-accent" />Je la vends</label>
-            {v.sale && <Field className="mt-5 sm:max-w-[50%]" label="Prix de vente (€)" type="number" inputMode="numeric" min={100} max={2000000} required placeholder="12900" {...bind("sale_price")} />}
+            {v.sale && <Field className="mt-5 sm:max-w-[50%]" label="Prix de vente (FCFA)" type="number" inputMode="numeric" min={LIMITS.sale[0]} max={LIMITS.sale[1]} required placeholder="6500000" {...bind("sale_price")} />}
           </div>
         </div>
 

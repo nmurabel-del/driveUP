@@ -2,12 +2,12 @@ import Link from "next/link";
 import { CarFront } from "lucide-react";
 import type { Car } from "@/lib/types";
 import type { Mode } from "@/lib/constants";
-import { euro, num, plural } from "@/lib/format";
+import { fcfa, num, plural } from "@/lib/format";
 import { FavButton } from "./favorites";
-import { Price, Rating } from "./ui";
+import { CarTag, Price, Rating } from "./ui";
 
 export type CardCar = Pick<Car, "brand" | "model" | "version" | "year" | "km" | "fuel" | "gearbox" | "body" | "color" | "city" |
-  "rent_price" | "sale_price" | "photos" | "rating" | "reviews">;
+  "rent_price" | "sale_price" | "photos" | "rating" | "reviews"> & Partial<Pick<Car, "status" | "until">>;
 
 export function CarImage({ car, src = car.photos[0], eager, className = "" }: { car: CardCar; src?: string; eager?: boolean; className?: string }) {
   if (src) // Déjà redimensionnée et convertie en WebP à l'envoi.
@@ -24,6 +24,8 @@ export function CarCard({ car, mode, query = "", days, preview, eager, large }: 
       <div className={`relative overflow-hidden rounded-card bg-surface ${large ? "aspect-[3/2] lg:aspect-auto lg:min-h-0 lg:flex-1 lg:basis-0" : "aspect-[3/2]"}`}>
         <CarImage car={car} eager={eager} className="transition-transform duration-500 ease-road group-hover:scale-[1.02] motion-reduce:transform-none" />
       </div>
+      {/* Avec des dates choisies, seules les voitures libres sont listées : l'étiquette n'a plus d'intérêt */}
+      {!preview && (car.status === "sold" || (car.until && !days && rent)) && <span className="absolute left-3 top-3 z-10"><CarTag car={{ status: car.status!, until: car.until! }} /></span>}
       {!preview && <FavButton id={car.id!} label={name} className="absolute right-3 top-3 z-10" />}
       <div className="mt-4 flex items-baseline justify-between gap-3">
         <h3 className={`min-w-0 truncate tracking-[-0.01em] ${large ? "text-2xl" : "text-lg"}`}>
@@ -34,7 +36,7 @@ export function CarCard({ car, mode, query = "", days, preview, eager, large }: 
       <p className="truncate text-[15px] text-muted">{car.city}, {car.year}, {num(car.km)} km, {car.fuel.toLowerCase()}</p>
       <p className="mt-2 flex flex-wrap gap-x-4">
         {rent && <Price mode="louer" value={car.rent_price!} />}{sale && <Price mode="acheter" value={car.sale_price!} />}
-        {days && car.rent_price ? <span className="num text-second">{euro(days * car.rent_price)} pour {plural(days, "jour")}</span> : null}
+        {days && car.rent_price ? <span className="num text-second">{fcfa(days * car.rent_price)} pour {plural(days, "jour")}</span> : null}
       </p>
     </article>
   );

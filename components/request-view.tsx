@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { answerRequest, leaveReview, sendMessage } from "@/lib/actions";
-import { dateFr, dateShort, dateTimeFr, euro, plural, rentalDays, today } from "@/lib/format";
+import { answerRequest, leaveReview, returnCar, sendMessage, setCarStatus } from "@/lib/actions";
+import { dateFr, dateShort, dateTimeFr, fcfa, plural, rentalDays, rentalPhase, today } from "@/lib/format";
 import { hasReview, markSeen, messagesOf } from "@/lib/queries";
+import { SOLD } from "@/lib/constants";
 import type { ReqRow } from "@/lib/types";
 import { RouteLine } from "./route-line";
 import { CarImage } from "./car-card";
@@ -14,12 +15,14 @@ export function RequestView({ req, side, owner, children }: { req: ReqRow; side:
   const rent = req.type === "rent", T = today();
   const other = side === "client" ? owner : req;
   const who = <><input type="hidden" name={side === "client" ? "token" : "request_id"} value={side === "client" ? req.token : req.id} /></>;
+  const phase = rentalPhase(req);
   const started = rent && req.start_date! <= T;
   const canCancel = side === "client" ? req.status === "pending" || (req.status === "accepted" && !started) : req.status === "accepted" && !started;
-  const canReview = side === "client" && req.status === "accepted" && (req.end_date ?? req.visit_date ?? req.created_at.slice(0, 10)) <= T && !hasReview(req.id);
+  const canReview = side === "client" && req.status === "accepted" && (req.returned_on ?? req.end_date ?? req.visit_date ?? req.created_at.slice(0, 10)) <= T && !hasReview(req.id);
   const next = {
     pending: side === "client" ? `${owner.name} doit encore répondre. Vous pouvez lui écrire en attendant.` : `${req.name} attend votre réponse.`,
-    accepted: rent ? "Convenez ensemble de l’heure et du lieu de remise des clés." : "Convenez ensemble de l’heure et du lieu de la visite.",
+    accepted: phase === "now" ? `La voiture est en location jusqu’au ${dateFr(req.end_date!)}.` : phase === "over" ? "Cette location est terminée."
+      : req.car.status === "sold" ? "Cette voiture est vendue." : rent ? "Convenez ensemble de l’heure et du lieu de remise des clés." : "Convenez ensemble de l’heure et du lieu de la visite.",
     refused: side === "client" ? "D’autres voitures sont disponibles près de chez vous." : "Vous avez refusé cette demande.",
     cancelled: "Cette demande a été annulée.",
   }[req.status];
@@ -28,7 +31,7 @@ export function RequestView({ req, side, owner, children }: { req: ReqRow; side:
     <div className="wrap max-w-[1060px] pt-8">
       {children}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="title-page">{rent ? "Location" : "Achat"} {req.car.brand} {req.car.model}</h1><StatusTag status={req.status} />
+        <h1 className="title-page">{rent ? "Location" : "Achat"} {req.car.brand} {req.car.model}</h1><StatusTag req={req} />
       </div>
       <p className="mt-2 text-lg text-second">{next}</p>
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_21rem]">
@@ -57,11 +60,11 @@ export function RequestView({ req, side, owner, children }: { req: ReqRow; side:
                   <div><dt className="text-[14px] text-muted">Départ</dt><dd className="font-medium">{dateShort(req.start_date!)}</dd></div><RouteLine />
                   <div className="text-right"><dt className="text-[14px] text-muted">Retour</dt><dd className="font-medium">{dateShort(req.end_date!)}</dd></div>
                 </div>
-                <Line k="Durée" v={plural(rentalDays(req.start_date!, req.end_date!), "jour")} /><Line k="Total" v={euro(req.total)} strong />
-                {!!req.car.deposit && <Line k="Caution" v={euro(req.car.deposit)} />}
+                <Line k="Durée" v={plural(rentalDays(req.start_date!, req.end_date!), "jour")} /><Line k="Total" v={fcfa(req.total)} strong />
+                {!!req.car.deposit && <Line k="Caution" v={fcfa(req.car.deposit)} />}
               </> : <>
                 <Line k="Visite" v={req.visit_date ? dateFr(req.visit_date) : "À convenir"} />
-                {req.car.sale_price != null && <Line k="Prix affiché" v={euro(req.car.sale_price)} />}<Line k="Offre" v={euro(req.total)} strong />
+                {req.car.sale_price != null && <Line k="Prix affiché" v={fcfa(req.car.sale_price)} />}<Line k="Offre" v={fcfa(req.total)} strong />
               </>}
               <Line k="Ville" v={req.car.city} /><Line k="Référence" v={req.ref} />
             </dl>
@@ -71,6 +74,11 @@ export function RequestView({ req, side, owner, children }: { req: ReqRow; side:
               <ActionForm action={answerRequest} submit="Accepter" className="space-y-3">{who}<input type="hidden" name="to" value="accepted" /></ActionForm>
               <ActionForm action={answerRequest} submit="Refuser" button="btn btn-stop w-full" confirm="Refuser cette demande ?" className="space-y-3">{who}<input type="hidden" name="to" value="refused" /></ActionForm>
             </div>
+          )}
+          {side === "owner" && req.status === "pending" && rent && <p className="hint">Accepter bloque ces dates et décline les autres demandes sur la même période.</p>}
+          {side === "owner" && phase === "now" && <ActionForm action={returnCar} submit="Voiture rendue" className="space-y-3"><input type="hidden" name="id" value={req.car_id} /></ActionForm>}
+          {side === "owner" && !rent && req.status === "accepted" && req.car.status !== "sold" && (
+            <ActionForm action={setCarStatus} submit="Marquer vendue" confirm={SOLD} className="space-y-3"><input type="hidden" name="id" value={req.car_id} /><input type="hidden" name="status" value="sold" /></ActionForm>
           )}
           {(side === "owner" || req.status === "accepted") && (
             <div><h2 className="mb-2 text-xl">Contacter {other.name}</h2>

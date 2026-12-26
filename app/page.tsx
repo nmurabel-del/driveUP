@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 const STEPS = [
   ["Trouvez votre voiture", "Filtrez par ville, dates et budget. Le prix affiché est le prix à payer, sans frais ajoutés."],
   ["Envoyez votre demande", "Vos dates, votre nom, un moyen de vous joindre. Vous recevez un lien pour échanger avec le propriétaire."],
-  ["Récupérez les clés", "Le propriétaire accepte, vous convenez d’un rendez-vous. Le règlement se fait entre vous, à la remise des clés."],
+  ["Récupérez les clés", "Le propriétaire accepte, vous convenez d’un rendez-vous. Vous réglez entre vous, en espèces ou par Mobile Money."],
 ];
 
 export default function Home() {
@@ -20,7 +20,7 @@ export default function Home() {
       <Types counts={bodyCounts()} />
       <section className="wrap grid items-center gap-12 pt-24 sm:pt-32 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/scenes/cles.webp" alt="Une main tend des clés de voiture" loading="lazy" className="aspect-[5/4] w-full rounded-panel object-cover" />
+        <img src="/scenes/cles.webp" alt="Une conductrice reçoit les clés de sa voiture" loading="lazy" className="aspect-[5/4] w-full rounded-panel object-cover" />
         <div>
           <h2 className="title-section">De la recherche aux clés</h2>
           <Seen className="relative mt-10">

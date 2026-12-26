@@ -3,10 +3,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { BODIES, CITIES, FUELS, GEARBOXES } from "@/lib/constants";
-import { addDays, dateShort, plural } from "@/lib/format";
+import { addDays, dateShort, fcfa, plural } from "@/lib/format";
 import type { Filters as F } from "@/lib/queries";
 
-const PRICES = { louer: [30, 40, 50, 75, 100], acheter: [10000, 15000, 20000, 25000, 35000] };
+const PRICES = { louer: [25000, 35000, 50000, 75000, 100000], acheter: [5000000, 8000000, 12000000, 20000000, 30000000] };
 
 export function Filters({ f, total, today, children }: { f: F; total: number; today: string; children: React.ReactNode }) {
   const router = useRouter();
@@ -47,11 +47,10 @@ export function Filters({ f, total, today, children }: { f: F; total: number; to
         {opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select></label>
   );
-  const eur = (n: number) => `${n.toLocaleString("fr-FR")} €`;
   const year = Number(today.slice(0, 4));
   const panel = (
     <div className="flex flex-col gap-6">
-      {select("prix", f.mode === "louer" ? "Prix par jour" : "Budget", "Tous les prix", PRICES[f.mode].map((n) => [n, `Jusqu’à ${eur(n)}`]))}
+      {select("prix", f.mode === "louer" ? "Prix par jour" : "Budget", "Tous les prix", PRICES[f.mode].map((n) => [n, `Jusqu’à ${fcfa(n)}`]))}
       {group("type", "Type", Object.entries(BODIES))}
       {group("energie", "Énergie", FUELS.map((x) => [x, x]))}
       {group("boite", "Boîte de vitesses", GEARBOXES.map((x) => [x, x]))}
@@ -70,7 +69,7 @@ export function Filters({ f, total, today, children }: { f: F; total: number; to
           <div className="wrap py-3 lg:hidden">
             <button type="button" onClick={() => setOpen(true)} className="flex min-h-14 w-full items-center gap-3 rounded-control border border-line bg-white px-4 text-left">
               <Search size={21} className="shrink-0 text-second" aria-hidden />
-              <span className="min-w-0"><span className="block truncate font-medium">{[f.mode === "louer" ? "Louer" : "Acheter", f.q, f.ville ?? "toute la France"].filter(Boolean).join(", ")}</span>
+              <span className="min-w-0"><span className="block truncate font-medium">{[f.mode === "louer" ? "Louer" : "Acheter", f.q, f.ville ?? "tout le Congo"].filter(Boolean).join(", ")}</span>
                 <span className="block text-[14px] leading-tight text-second">{f.mode === "acheter" ? "Modifier la recherche" : f.du && f.au ? `Du ${dateShort(f.du)} au ${dateShort(f.au)}` : "Ajouter des dates"}</span></span>
             </button>
           </div>
@@ -90,7 +89,7 @@ export function Filters({ f, total, today, children }: { f: F; total: number; to
             ))}
           </fieldset>
           <label className="flex-1"><span className="mb-1 block text-[14px] text-muted">Marque ou modèle</span><input name="q" defaultValue={f.q} placeholder="Toutes" className="field" /></label>
-          <label className="flex-1"><span className="mb-1 block text-[14px] text-muted">Ville</span><input name="ville" list="villes" defaultValue={f.ville} placeholder="Toute la France" autoComplete="off" className="field" /></label>
+          <label className="flex-1"><span className="mb-1 block text-[14px] text-muted">Ville</span><input name="ville" list="villes" defaultValue={f.ville} placeholder="Tout le Congo" autoComplete="off" className="field" /></label>
           <datalist id="villes">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
           {f.mode === "louer" && (
             <div className="grid grid-cols-2 gap-3 lg:flex-[1.3]">

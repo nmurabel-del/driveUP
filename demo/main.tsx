@@ -81,7 +81,7 @@ function Bar() {
           <div className="max-w-[62ch] space-y-1 text-white/85">
             <p>Vos essais restent dans ce navigateur.</p>
             <p>Pour voir le côté propriétaire, connectez-vous avec demo@driveup.fr et le mot de passe driveup2026.</p>
-            <p>Réservez par exemple la Volkswagen Polo sans compte, puis acceptez la demande depuis « Compte ». N’utilisez pas un vrai mot de passe.</p>
+            <p>Réservez par exemple le Toyota Land Cruiser sans compte, puis acceptez la demande depuis « Compte ». Vous pourrez aussi y marquer une voiture louée, rendue ou vendue. N’utilisez pas un vrai mot de passe.</p>
           </div>
           <button type="button" className="btn btn-sm shrink-0 bg-white text-ink hover:bg-surface" onClick={reset}>Remettre la démo à zéro</button>
         </div>

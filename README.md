@@ -1,6 +1,6 @@
 # Drive Up
 
-Site web de location et de vente de voitures entre particuliers et professionnels (projet d'école).
+Site web de location et de vente de voitures au Congo-Brazzaville, entre particuliers et professionnels (projet d'école). Les prix sont en francs CFA.
 
 ## Lancer le site
 
@@ -19,8 +19,8 @@ Pour repartir de zéro : arrêter le site, `npm run db:reset`, puis relancer.
 
 | Profil | E-mail | Mot de passe |
 | --- | --- | --- |
-| Particulier (Camille, Lyon) | `demo@driveup.fr` | `driveup2026` |
-| Professionnel (Garage des Quais, Bordeaux) | `pro@driveup.fr` | `driveup2026` |
+| Particulier (Grâce, Brazzaville) | `demo@driveup.fr` | `driveup2026` |
+| Professionnel (Garage du Fleuve, Pointe-Noire) | `pro@driveup.fr` | `driveup2026` |
 
 Avant une vraie mise en ligne, lancer le site avec `SEED=0` et un dossier `data/` vide : aucun compte de démonstration n'est créé.
 
@@ -41,11 +41,15 @@ Avant une vraie mise en ligne, lancer le site avec `SEED=0` et un dossier `data/
 - Déposer une annonce en quatre étapes avec aperçu en direct ; le compte se crée à la dernière.
 - La louer, la vendre, ou les deux.
 - Accepter ou refuser les demandes, répondre aux messages, modifier, mettre en pause ou supprimer une annonce.
+- Marquer une voiture louée (avec sa date de retour), rendue ou vendue.
 
 ## Règles importantes
 
 - Le jour de départ et le jour de retour comptent tous les deux : du 10 au 12, trois jours sont facturés.
 - Une demande en attente ne bloque pas les dates. Seule une demande acceptée les bloque, et deux locations acceptées ne peuvent pas se chevaucher.
+- Accepter une location décline les autres demandes en attente sur la même période.
+- Pendant une location, l'annonce reste visible avec la date de retour ; la voiture redevient libre à cette date, ou dès que le propriétaire la marque rendue.
+- Une voiture vendue quitte les recherches et ses demandes en attente sont déclinées. On ne peut ni vendre ni supprimer une voiture en location ou réservée.
 - Les coordonnées du propriétaire n'apparaissent qu'une fois la demande acceptée.
 
 ## Technique
@@ -68,7 +72,7 @@ SQLite et les photos vivent sur le disque : l'hébergement doit offrir un disque
 
 ## Design
 
-Univers : la route en fin de journée. Des gris à peine chauds, un seul accent orange, de grandes photos, et une signature : le trait d'itinéraire du départ au retour (recherche, réservation, suivi, étapes).
+Univers : la route et la piste de terre rouge. Des gris à peine chauds, un seul accent orange, de grandes photos, et une signature : le trait d'itinéraire du départ au retour (recherche, réservation, suivi, étapes).
 Les couleurs, rayons et animations sont définis en haut de `app/globals.css`.
 
 - Design guidé par le skill [`unslop`](https://github.com/heydamir/unslop) de Damir Sokolovsky (CC BY 4.0).

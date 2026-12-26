@@ -8,8 +8,8 @@ import { Footer, Header, BottomNav } from "@/components/chrome";
 import { FavoritesProvider } from "@/components/favorites";
 
 export const metadata: Metadata = {
-  title: { default: "Drive Up : louez ou achetez une voiture près de chez vous", template: "%s | Drive Up" },
-  description: "Des voitures de particuliers et de professionnels, à louer ou à acheter. Réservez en deux minutes, sans créer de compte.",
+  title: { default: "Drive Up : louez ou achetez une voiture au Congo", template: "%s | Drive Up" },
+  description: "Au Congo, des voitures de particuliers et de professionnels, à louer ou à acheter. Réservez en deux minutes, sans créer de compte.",
 };
 export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1, viewportFit: "cover" };
 

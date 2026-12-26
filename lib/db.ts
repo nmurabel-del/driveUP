@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS cars (
   city TEXT NOT NULL, description TEXT NOT NULL, features TEXT NOT NULL DEFAULT '[]',
   rent_price INTEGER, deposit INTEGER, sale_price INTEGER, search TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','paused','sold')), created_at TEXT NOT NULL,
+  rented_until TEXT,
   CHECK (rent_price IS NOT NULL OR sale_price IS NOT NULL)
 );
 CREATE TABLE IF NOT EXISTS photos (
@@ -33,7 +34,8 @@ CREATE TABLE IF NOT EXISTS requests (
   user_id INTEGER REFERENCES users(id) ON DELETE SET NULL, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL,
   start_date TEXT, end_date TEXT, visit_date TEXT, total INTEGER NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','accepted','refused','cancelled')),
-  created_at TEXT NOT NULL, client_seen TEXT NOT NULL, owner_seen TEXT NOT NULL DEFAULT ''
+  created_at TEXT NOT NULL, client_seen TEXT NOT NULL, owner_seen TEXT NOT NULL DEFAULT '',
+  returned_on TEXT
 );
 CREATE TABLE IF NOT EXISTS messages (
   id INTEGER PRIMARY KEY, request_id INTEGER NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
@@ -62,6 +64,9 @@ export function db() {
   d.pragma("foreign_keys = ON");
   d.pragma("busy_timeout = 5000");
   d.exec(SCHEMA);
+  // Bases créées avant le suivi des locations.
+  for (const [table, col] of [["cars", "rented_until"], ["requests", "returned_on"]])
+    if (!(d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some((c) => c.name === col)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${col} TEXT`);
   if (process.env.SEED !== "0") {
     d.transaction(() => {
       if (!d.prepare("SELECT 1 FROM users LIMIT 1").get()) seed(d);

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BODIES, type BodyType, type Mode } from "@/lib/constants";
-import { euro, plural } from "@/lib/format";
+import { fcfa, plural } from "@/lib/format";
 import type { Car } from "@/lib/types";
 import { CarCard } from "./car-card";
 
@@ -30,13 +30,13 @@ export function Latest({ cars }: { cars: Record<Mode, Car[]> }) {
 }
 
 const SCENES: [BodyType, string, string][] = [
-  ["citadine", "polo", "Se garer partout, consommer peu"], ["berline", "model3", "Avaler les kilomètres sans fatigue"],
-  ["suv", "wrangler", "La famille, les bagages, les chemins"], ["cabriolet", "mga", "Une corniche et un peu de soleil"],
-  ["coupe", "serie4", "Le plaisir de conduire à deux"], ["break", "rs6", "Un grand coffre, une vraie routière"], ["utilitaire", "combi", "Déménager, ou partir et dormir sur place"],
+  ["suv", "lc80", "La ville, la nationale et les pistes"], ["pickup", "hilux", "Charger, tirer, passer partout"],
+  ["utilitaire", "hiace", "Un groupe, un mariage, une tournée"], ["berline", "corolla", "Les trajets de tous les jours"],
+  ["citadine", "polo", "Se garer partout, consommer peu"], ["coupe", "serie4", "Le plaisir de conduire à deux"],
 ];
 /** Survoler ou parcourir au clavier un type change la photo. */
 export function Types({ counts }: { counts: Record<string, Record<Mode, number>> }) {
-  const [on, setOn] = useState(2);
+  const [on, setOn] = useState(0);
   const [load, setLoad] = useState(false);
   const total = (b: BodyType) => (counts[b]?.louer ?? 0) + (counts[b]?.acheter ?? 0);
   const href = (b: BodyType) => `/vehicules?mode=${counts[b]?.louer ? "louer" : "acheter"}&type=${b}`;
@@ -98,7 +98,7 @@ function useTween(to: number) {
 }
 
 export function Owners() {
-  const [price, setPrice] = useState(40);
+  const [price, setPrice] = useState(40000);
   const [days, setDays] = useState(6);
   const shown = useTween(price * days);
   const fill = (v: number, min: number, max: number) => ({ "--fill": `${((v - min) / (max - min)) * 100}%` }) as React.CSSProperties;
@@ -106,14 +106,14 @@ export function Owners() {
     <section className="wrap pt-24 sm:pt-32">
       <div className="grid overflow-hidden rounded-panel bg-surface lg:grid-cols-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/scenes/parking.webp" alt="Une berline seule sur le toit d’un parking" loading="lazy" className="h-64 w-full object-cover sm:h-96 lg:h-full" />
+        <img src="/scenes/conducteur.webp" alt="Un conducteur souriant au volant de sa voiture" loading="lazy" className="h-64 w-full object-cover object-[50%_30%] sm:h-96 lg:h-full lg:object-right" />
         <div className="p-6 sm:p-12 lg:p-14">
-          <h2 className="title-section max-w-[14ch]">Votre voiture dort au parking</h2>
+          <h2 className="title-section max-w-[14ch]">Votre voiture dort dans la parcelle</h2>
           <p className="mt-4 max-w-[46ch] text-lg text-second">Louez-la les jours où elle ne sert pas, ou vendez-la. Vous fixez le prix et vous choisissez à qui vous la confiez.</p>
           <div className="mt-8 rounded-card bg-white p-5 sm:p-6">
-            <output className="flex flex-wrap items-baseline gap-x-3" aria-label="Estimation mensuelle"><span className="text-[44px] font-medium leading-none tracking-[-0.03em]">{euro(shown)}</span><span className="text-second">par mois, avant assurance et entretien</span></output>
-            <label className="mt-6 block text-[15px]"><span className="flex justify-between"><span className="text-second">Prix par jour</span><span className="num font-medium">{euro(price)}</span></span>
-              <input type="range" min={15} max={150} value={price} onChange={(e) => setPrice(+e.target.value)} className="slider" style={fill(price, 15, 150)} /></label>
+            <output className="flex flex-wrap items-baseline gap-x-3" aria-label="Estimation mensuelle"><span className="text-[36px] sm:text-[44px] font-medium leading-none tracking-[-0.03em]">{fcfa(shown)}</span><span className="text-second">par mois, avant assurance et entretien</span></output>
+            <label className="mt-6 block text-[15px]"><span className="flex justify-between"><span className="text-second">Prix par jour</span><span className="num font-medium">{fcfa(price)}</span></span>
+              <input type="range" min={10000} max={150000} step={5000} value={price} onChange={(e) => setPrice(+e.target.value)} className="slider" style={fill(price, 10000, 150000)} /></label>
             <label className="mt-3 block text-[15px]"><span className="flex justify-between"><span className="text-second">Jours loués par mois</span><span className="num font-medium">{days}</span></span>
               <input type="range" min={1} max={30} value={days} onChange={(e) => setDays(+e.target.value)} className="slider" style={fill(days, 1, 30)} /></label>
           </div>

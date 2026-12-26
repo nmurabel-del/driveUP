@@ -6,11 +6,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import sharp from "sharp";
 import { claimGuest, closeSession, currentUser, openSession, rememberGuest } from "./auth";
-import { BODIES, COLORS, FEATURES, FUELS, GEARBOXES, MAX_PHOTOS } from "./constants";
+import { BODIES, COLORS, FEATURES, FUELS, GEARBOXES, LIMITS, MAX_PHOTOS } from "./constants";
 import { db, UPLOAD_DIR } from "./db";
-import { isDate, addDays, rentalDays, today } from "./format";
+import { isDate, addDays, dateFr, num, rentalDays, today } from "./format";
 import { checkPassword, hashPassword } from "./password";
-import { getCar, hasReview, requestByToken, requestForOwner } from "./queries";
+import { busyRanges, getCar, hasReview, requestByToken, requestForOwner } from "./queries";
 import { newRef, newToken, searchText } from "./seed";
 import type { Car, ReqRow, Result, User } from "./types";
 
@@ -114,14 +114,14 @@ function readCar(f: FormData) {
     km: int(f, "km", 0, 1_500_000, "Vérifiez le kilométrage."),
     fuel: pick(str(f, "fuel"), FUELS, "Choisissez l'énergie."), gearbox: pick(str(f, "gearbox"), GEARBOXES, "Choisissez la boîte de vitesses."),
     body: pick(str(f, "body"), Object.keys(BODIES), "Choisissez le type de véhicule."), color: pick(str(f, "color"), COLORS, "Choisissez la couleur."),
-    seats: int(f, "seats", 1, 9, "Indiquez le nombre de places (1 à 9)."), doors: int(f, "doors", 2, 5, "Indiquez le nombre de portes (2 à 5)."),
+    seats: int(f, "seats", 1, 30, "Indiquez le nombre de places (1 à 30)."), doors: int(f, "doors", 2, 5, "Indiquez le nombre de portes (2 à 5)."),
     power: str(f, "power") ? int(f, "power", 1, 2000, "Vérifiez la puissance.") : null,
     city: need(f, "city", "Indiquez la ville où se trouve le véhicule.", 60),
     description: need(f, "description", "Ajoutez une courte description.", 3000),
     features: JSON.stringify(f.getAll("features").filter((x) => (FEATURES as readonly string[]).includes(String(x)))),
-    rent_price: rent ? int(f, "rent_price", 5, 5000, "Indiquez un prix de location entre 5 et 5 000 € par jour.") : null,
-    deposit: rent ? (str(f, "deposit") ? int(f, "deposit", 0, 20000, "Vérifiez la caution.") : 0) : null,
-    sale_price: sale ? int(f, "sale_price", 100, 2_000_000, "Indiquez un prix de vente d'au moins 100 €.") : null,
+    rent_price: rent ? int(f, "rent_price", ...LIMITS.rent, `Indiquez un prix de location d'au moins ${num(LIMITS.rent[0])} FCFA par jour.`) : null,
+    deposit: rent ? (str(f, "deposit") ? int(f, "deposit", ...LIMITS.deposit, "Vérifiez la caution.") : 0) : null,
+    sale_price: sale ? int(f, "sale_price", ...LIMITS.sale, `Indiquez un prix de vente d'au moins ${num(LIMITS.sale[0])} FCFA.`) : null,
   };
 }
 
@@ -188,17 +188,52 @@ async function myCar(f: FormData): Promise<[User, Car]> {
   if (!c || c.owner_id !== u.id) return bad("Cette annonce n'est pas la vôtre.");
   return [u, c];
 }
+const FREE_FIRST = "Une location est en cours ou à venir. Marquez la voiture rendue, ou annulez la réservation, avant de continuer.";
+
+/** En ligne, en pause ou vendue. Une vente clôt les demandes encore en attente. */
 export async function setCarStatus(f: FormData) {
   return run(async () => {
     const [, c] = await myCar(f);
-    db().prepare("UPDATE cars SET status = ? WHERE id = ?").run(pick(str(f, "status"), ["active", "paused", "sold"], "Statut inconnu."), c.id);
+    const to = pick(str(f, "status"), ["active", "paused", "sold"], "Statut inconnu.");
+    db().transaction(() => {
+      if (to === "sold") {
+        if (c.sale_price == null) bad("Cette voiture n'est pas proposée à la vente.");
+        if (busyRanges(c.id).length) bad(FREE_FIRST);
+        db().prepare("UPDATE requests SET status = 'refused' WHERE car_id = ? AND status = 'pending'").run(c.id);
+      }
+      db().prepare("UPDATE cars SET status = ? WHERE id = ?").run(to, c.id);
+    }).immediate();
+  });
+}
+/** Location conclue hors du site : les dates sont bloquées jusqu'au retour. */
+export async function markRented(f: FormData) {
+  return run(async () => {
+    const [, c] = await myCar(f);
+    const until = str(f, "until"), T = today();
+    if (c.rent_price == null) bad("Cette voiture n'est pas proposée à la location.");
+    if (c.status === "sold") bad("Cette voiture est vendue.");
+    if (!isDate(until) || until < T || until > addDays(T, 365)) return bad("Choisissez la date de retour prévue, dans l'année à venir.");
+    const next = busyRanges(c.id).find((b) => b.start <= until);
+    if (next) bad(`Une location est déjà prévue à partir du ${dateFr(next.start)}.`);
+    db().prepare("UPDATE cars SET rented_until = ? WHERE id = ?").run(until, c.id);
+  });
+}
+/** La voiture est de retour, à la date prévue ou plus tôt : elle redevient disponible tout de suite. */
+export async function returnCar(f: FormData) {
+  return run(async () => {
+    const [, c] = await myCar(f);
+    const T = today();
+    db().transaction(() => {
+      db().prepare("UPDATE cars SET rented_until = NULL WHERE id = ?").run(c.id);
+      db().prepare(`UPDATE requests SET returned_on = ? WHERE car_id = ? AND type = 'rent' AND status = 'accepted' AND returned_on IS NULL
+        AND start_date <= ? AND end_date >= ?`).run(T, c.id, T, T);
+    })();
   });
 }
 export async function deleteCar(f: FormData) {
   return run(async () => {
     const [, c] = await myCar(f);
-    if (db().prepare("SELECT 1 FROM requests WHERE car_id = ? AND type='rent' AND status = 'accepted' AND end_date >= ?").get(c.id, today()))
-      bad("Une location est en cours ou à venir : annulez-la d'abord, ou mettez l'annonce en pause.");
+    if (busyRanges(c.id).length) bad(FREE_FIRST);
     db().prepare("DELETE FROM cars WHERE id = ?").run(c.id);
     await dropFiles(c.photos);
   });
@@ -206,8 +241,7 @@ export async function deleteCar(f: FormData) {
 
 /* ---------- Demandes ---------- */
 
-const overlap = (carId: number, s: string, e: string) =>
-  !!db().prepare("SELECT 1 FROM requests WHERE car_id=? AND type='rent' AND status='accepted' AND start_date<=? AND end_date>=?").get(carId, e, s);
+const overlap = (carId: number, s: string, e: string) => busyRanges(carId).some((b) => b.start <= e && b.end >= s);
 
 export async function createRequest(f: FormData) {
   return run(async () => {
@@ -230,7 +264,7 @@ export async function createRequest(f: FormData) {
       if (!car.sale_price) return bad("Ce véhicule n'est pas à vendre.");
       visit = str(f, "visit") || null;
       if (visit && (!isDate(visit) || visit < today())) bad("Choisissez une date de visite à venir.");
-      total = str(f, "offer") ? int(f, "offer", 100, 2_000_000, "Indiquez une offre d'au moins 100 €.") : car.sale_price;
+      total = str(f, "offer") ? int(f, "offer", ...LIMITS.sale, `Indiquez une offre d'au moins ${num(LIMITS.sale[0])} FCFA.`) : car.sale_price;
     }
     const token = newToken(), at = now();
     db().transaction(() => {
@@ -275,11 +309,16 @@ export async function answerRequest(f: FormData) {
       const { status } = db().prepare("SELECT status FROM requests WHERE id = ?").get(req.id) as { status: string };
       if (!(status === "pending" || (status === "accepted" && to === "cancelled"))) bad("Cette demande a déjà été traitée.");
       if (to === "cancelled" && req.type === "rent" && status === "accepted" && req.start_date! <= today()) bad("La location a déjà commencé : contactez l'autre partie par message.");
+      if (to === "accepted" && getCar(req.car_id)?.status === "sold") bad("Cette voiture est vendue.");
       if (to === "accepted" && req.type === "rent") {
         if (req.end_date! < today()) bad("Ces dates sont passées.");
         if (overlap(req.car_id, req.start_date!, req.end_date!)) bad("Vous avez déjà accepté une location à ces dates.");
       }
       db().prepare("UPDATE requests SET status = ? WHERE id = ?").run(to, req.id);
+      // Les dates sont prises : inutile de laisser attendre les autres.
+      if (to === "accepted" && req.type === "rent")
+        db().prepare("UPDATE requests SET status = 'refused' WHERE car_id = ? AND type = 'rent' AND status = 'pending' AND start_date <= ? AND end_date >= ?")
+          .run(req.car_id, req.end_date, req.start_date);
     }).immediate();
   });
 }
@@ -287,7 +326,7 @@ export async function answerRequest(f: FormData) {
 export async function leaveReview(f: FormData) {
   return run(async () => {
     const { req, side } = await party(f);
-    if (side !== "client" || req.status !== "accepted" || (req.end_date ?? req.visit_date ?? req.created_at.slice(0, 10)) > today() || hasReview(req.id))
+    if (side !== "client" || req.status !== "accepted" || (req.returned_on ?? req.end_date ?? req.visit_date ?? req.created_at.slice(0, 10)) > today() || hasReview(req.id))
       bad("Vous pourrez laisser un avis une fois la location terminée.");
     const [first, ...rest] = req.name.split(/\s+/);
     db().prepare("INSERT INTO reviews (request_id,car_id,author,rating,comment,created_at) VALUES (?,?,?,?,?,?)")
