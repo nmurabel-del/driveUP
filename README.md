@@ -1,6 +1,6 @@
 # Drive Up
 
-Site web de location et de vente de voitures au Congo-Brazzaville, entre particuliers et professionnels (projet d'école). Les prix sont en francs CFA.
+Site web de location et de vente de voitures au Congo-Brazzaville, entre particuliers et professionnels. Les prix sont en francs CFA.
 
 ## Lancer le site
 

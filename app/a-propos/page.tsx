@@ -16,12 +16,12 @@ export default function Page() {
   return (
     <div className="wrap max-w-[820px] pt-10">
       <h1 className="title-page">À propos de Drive Up</h1>
-      <p className="mt-4 text-xl">Drive Up met en relation ceux qui ont une voiture et ceux qui en cherchent une, pour un jour ou pour de bon, partout au Congo. Le site a été réalisé dans le cadre d’un projet d’école.</p>
+      <p className="mt-4 text-xl">Drive Up met en relation ceux qui ont une voiture et ceux qui en cherchent une, pour un jour ou pour de bon, partout au Congo.</p>
       <div className="mt-10 divide-y divide-line border-y border-line">
         {QA.map(([q, a]) => <details key={q} className="py-5"><summary className="text-xl font-medium">{q}</summary><p className="mt-2 max-w-[65ch] text-second">{a}</p></details>)}
       </div>
-      {credits.length > 0 && <section className="mt-12"><h2 className="mb-4 text-2xl">Photos de démonstration</h2>
-        <p className="mb-3 text-second">Elles viennent d’Unsplash et de Pexels, dont les licences permettent un usage gratuit. Design réalisé avec le skill <a className="link" href="https://github.com/heydamir/unslop">unslop</a> de Damir Sokolovsky.</p>
+      {credits.length > 0 && <section className="mt-12"><h2 className="mb-4 text-2xl">Crédits photo</h2>
+        <p className="mb-3 text-second">Photos Unsplash et Pexels. Les annonces, profils et avis présents au lancement sont des exemples.</p>
         <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[15px]">{credits.map((c) => <li key={c.src}><a className="link" href={c.page} rel="noreferrer">{c.src.split("/").pop()!.slice(0, -5)}, {c.source}</a></li>)}</ul></section>}
     </div>
   );

@@ -61,7 +61,7 @@ fs.writeFileSync(path.join(out, "index.html"), `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>Drive Up, location et vente de voitures</title>
-<meta name="claude:search" content="Démo interactive d'un site de location et de vente de voitures au Congo, prix en francs CFA, entre particuliers et professionnels. On cherche une voiture par ville, dates ou budget, on réserve sans compte, on dépose une annonce et on répond aux demandes. Interface claire avec un accent orange et de grandes photos. Projet d'école, données fictives gardées dans le navigateur.">
+<meta name="claude:search" content="Démo interactive d'un site de location et de vente de voitures au Congo, prix en francs CFA, entre particuliers et professionnels. On cherche une voiture par ville, dates ou budget, on réserve sans compte, on dépose une annonce et on répond aux demandes. Interface claire avec un accent orange et de grandes photos. Données d'exemple gardées dans le navigateur.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="app.css">

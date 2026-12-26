@@ -105,7 +105,7 @@ export function Footer() {
           <Link className={l} href="/demandes">Suivre une demande</Link><Link className={l} href="/a-propos">À propos</Link>
         </div>
       </div>
-      <p className="wrap pb-8 text-[15px] text-muted">Projet d’école. Les annonces, les personnes et les avis de démonstration sont fictifs.</p>
+      <p className="wrap pb-8 text-[15px] text-muted">© {new Date().getFullYear()} Drive Up. Location et vente de voitures au Congo.</p>
     </footer>
   );
 }
