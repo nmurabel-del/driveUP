@@ -67,7 +67,7 @@ fs.writeFileSync(path.join(out, "index.html"), `<!DOCTYPE html>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="app" class="flex min-h-dvh flex-col pb-16 lg:pb-0"><p style="padding:40px">Chargement de Drive Up…</p></div>
+<div id="app" class="flex min-h-dvh flex-col"><p style="padding:40px">Chargement de Drive Up…</p></div>
 <script src="app.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@ import "@fontsource-variable/instrument-sans/wght.css";
 import "./globals.css";
 import { currentUser } from "@/lib/auth";
 import { ownerTodo } from "@/lib/queries";
-import { Footer, Header, BottomNav } from "@/components/chrome";
+import { Footer, Header } from "@/components/chrome";
 import { FavoritesProvider } from "@/components/favorites";
 
 export const metadata: Metadata = {
@@ -18,13 +18,12 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const todo = user ? ownerTodo(user.id) : 0;
   return (
     <html lang="fr">
-      <body className="flex min-h-dvh flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <body className="flex min-h-dvh flex-col">
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-3">Aller au contenu</a>
         <FavoritesProvider>
           <Header name={user?.company ?? user?.name.split(" ")[0] ?? null} todo={todo} />
           <main id="contenu" className="flex-1">{children}</main>
           <Footer />
-          <BottomNav logged={!!user} todo={todo} />
         </FavoritesProvider>
       </body>
     </html>

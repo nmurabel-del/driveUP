@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { createRoot } from "react-dom/client";
 // @ts-ignore
 import initSqlJs from "sql.js/dist/sql-asm-memory-growth.js";
-import { BottomNav, Footer, Header } from "../components/chrome";
+import { Footer, Header } from "../components/chrome";
 import { FavoritesProvider } from "../components/favorites";
 import { currentUser } from "../lib/auth";
 import { carsByIds, ownerTodo } from "../lib/queries";
@@ -32,12 +32,12 @@ const ROUTES: [RegExp, any][] = [
   [/^\/deposer$/, Post], [/^\/favoris$/, Favorites], [/^\/demandes$/, Requests], [/^\/demandes\/(?<token>[\w-]+)$/, Request], [/^\/connexion$/, SignIn],
   [/^\/inscription$/, SignUp], [/^\/espace$/, Space], [/^\/espace\/profil$/, Profile], [/^\/espace\/demandes\/(?<id>\d+)$/, OwnerRequest], [/^\/a-propos$/, About],
 ];
-type View = { path: string; page: ReactNode; name: string | null; todo: number; logged: boolean };
+type View = { path: string; page: ReactNode; name: string | null; todo: number };
 
 async function render(to: string): Promise<View> {
   const [path, query = ""] = to.split("?");
   const user = await currentUser();
-  const base = { path, name: user ? user.company ?? user.name.split(" ")[0] : null, todo: user ? ownerTodo(user.id) : 0, logged: !!user };
+  const base = { path, name: user ? user.company ?? user.name.split(" ")[0] : null, todo: user ? ownerTodo(user.id) : 0 };
   for (const [re, mod] of ROUTES) {
     const m = path.match(re);
     if (!m) continue;
@@ -52,7 +52,7 @@ function App() {
   const [view, setView] = useState<View | null>(null);
   useEffect(() => {
     let live = true;
-    render(to).then((v) => { if (live) setView(v); save(); }, (e) => { if (!live) return; if (e instanceof Redirect) navigate(e.to, "replace"); else { console.error(e); setView({ path: to, page: <Missing />, name: null, todo: 0, logged: false }); } });
+    render(to).then((v) => { if (live) setView(v); save(); }, (e) => { if (!live) return; if (e instanceof Redirect) navigate(e.to, "replace"); else { console.error(e); setView({ path: to, page: <Missing />, name: null, todo: 0 }); } });
     return () => { live = false; };
   }, [to, version]);
   if (!view) return null;
@@ -62,7 +62,6 @@ function App() {
       <Header name={view.name} todo={view.todo} />
       <main id="contenu" className="flex-1" key={view.path}>{view.page}</main>
       <Footer />
-      <BottomNav logged={view.logged} todo={view.todo} />
     </FavoritesProvider>
   );
 }

@@ -88,3 +88,9 @@ input[type="range"].slider { @apply mt-2 h-7 w-full cursor-pointer appearance-no
 dialog::backdrop { background: rgb(28 25 23 / 0.5); }
 .no-bar { scrollbar-width: none; }
 .no-bar::-webkit-scrollbar { display: none; }
+
+/* Menu burger : il entre par la droite */
+.menu[open] { animation: menu-in 260ms cubic-bezier(.2, .7, .2, 1); }
+.menu::backdrop { background: rgb(28 25 23 / .5); }
+@keyframes menu-in { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .menu[open] { animation: none; } }

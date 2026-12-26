@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { CalendarCheck, CircleUserRound, Heart, Plus, Search } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Menu as MenuIcon, X } from "lucide-react";
 
 /** La route qui monte vers l'horizon : un tracé simple, une seule couleur. */
 export function Logo() {
@@ -43,31 +43,53 @@ export function Header({ name, todo }: { name: string | null; todo: number }) {
           <Link href={name ? "/espace" : "/connexion"} className={`${link} flex items-center gap-2`}>{name ?? "Se connecter"}<Badge n={todo} /></Link>
           <Link href="/deposer" className={`btn btn-sm ml-3 ${over ? "bg-white text-ink hover:bg-surface" : "btn-ink"}`}>Déposer une annonce</Link>
         </nav>
-        {!name && <Link href="/connexion" className={`${link} ml-auto lg:hidden`}>Se connecter</Link>}
+        <Menu name={name} todo={todo} over={over} />
       </div>
     </header>
   );
 }
 
-export function BottomNav({ logged, todo }: { logged: boolean; todo: number }) {
+/** Menu burger, sur mobile et tablette. */
+function Menu({ name, todo, over }: { name: string | null; todo: number; over: boolean }) {
   const path = usePathname();
-  const items = [
-    { href: "/vehicules", label: "Chercher", icon: Search }, { href: "/favoris", label: "Favoris", icon: Heart },
-    { href: "/deposer", label: "Déposer", icon: Plus }, { href: "/demandes", label: "Demandes", icon: CalendarCheck },
-    { href: logged ? "/espace" : "/connexion", label: "Compte", icon: CircleUserRound },
-  ];
+  const box = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const show = () => { box.current?.showModal(); setOpen(true); };
+  const close = () => box.current?.close();
+  // La page derrière ne défile pas, et le menu se ferme si l'écran devient large.
+  useEffect(() => {
+    if (!open) return;
+    const wide = matchMedia("(min-width: 1024px)");
+    document.documentElement.style.overflow = "hidden";
+    wide.addEventListener("change", close);
+    return () => { document.documentElement.style.overflow = ""; wide.removeEventListener("change", close); };
+  }, [open]);
+  const links: [string, string][] = [["/", "Accueil"], ["/vehicules?mode=louer", "Louer une voiture"], ["/vehicules?mode=acheter", "Acheter une voiture"], ["/favoris", "Favoris"], ["/demandes", "Mes demandes"], ["/a-propos", "À propos"]];
+  const button = "relative -mr-2.5 ml-auto grid size-11 place-items-center rounded-control transition-colors";
   return (
-    <nav aria-label="Navigation mobile" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-      {items.map(({ href, label, icon: Icon }) => {
-        const on = path === href || path.startsWith(href + "/");
-        return (
-          <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[13px] transition-colors ${on ? "font-medium text-ink" : "text-muted"}`}>
-            <Icon size={22} strokeWidth={1.5} className={on ? "text-accent-ink" : ""} aria-hidden />{label}
-            {label === "Compte" && todo > 0 && <span className="absolute right-[20%] top-1"><Badge n={todo} /></span>}
-          </Link>
-        );
-      })}
-    </nav>
+    <div className="ml-auto lg:hidden">
+      <button type="button" aria-label="Ouvrir le menu" aria-haspopup="dialog" aria-expanded={open} onClick={show} className={`${button} ${over ? "hover:bg-white/15" : "hover:bg-surface"}`}>
+        <MenuIcon size={26} strokeWidth={1.75} aria-hidden />
+        {todo > 0 && <span className="absolute right-1.5 top-1.5 size-3 rounded-full border-2 border-white bg-accent"><span className="sr-only">{todo} à traiter</span></span>}
+      </button>
+      <dialog ref={box} aria-label="Menu" onClose={() => setOpen(false)} onClick={(e) => { if (e.target === e.currentTarget || (e.target as Element).closest("a")) close(); }}
+        className="menu m-0 ml-auto h-dvh max-h-none w-full max-w-none bg-white sm:max-w-sm p-0 text-ink">
+        <div className="flex min-h-full flex-col px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-8">
+          <div className="flex h-16 shrink-0 items-center"><Logo />
+            <button type="button" aria-label="Fermer le menu" onClick={close} className={`${button} hover:bg-surface`}><X size={26} strokeWidth={1.75} aria-hidden /></button></div>
+          <nav aria-label="Menu" className="mt-4 flex flex-col">
+            {links.map(([href, label]) => {
+              const on = path === href;
+              return <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`flex min-h-14 items-center border-b border-line text-[22px] tracking-[-0.01em] ${on ? "text-accent-ink" : ""}`}>{label}</Link>;
+            })}
+          </nav>
+          <div className="mt-auto grid gap-3 pt-8">
+            <Link href="/deposer" className="btn btn-main w-full">Déposer une annonce</Link>
+            <Link href={name ? "/espace" : "/connexion"} className="btn btn-line w-full">{name ? "Mon espace" : "Se connecter"}<Badge n={todo} /></Link>
+          </div>
+        </div>
+      </dialog>
+    </div>
   );
 }
 
