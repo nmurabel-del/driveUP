@@ -17,9 +17,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <RequestView req={req} side="client" owner={owner}>
       {(sent || !req.user_id) && (
-        <div role="status" className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-nationale-soft px-5 py-4">
+        <div role="status" className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-card bg-accent-soft px-5 py-4">
           <div className="max-w-[60ch]">
-            {sent && <p className="font-sign text-xl font-bold">Demande envoyée à {owner.name}</p>}
+            {sent && <p className="text-xl font-medium">Demande envoyée à {owner.name}</p>}
             {!req.user_id && <p>Gardez le lien de cette page : il permet de suivre votre demande depuis n’importe quel appareil. Ne le partagez pas.</p>}
           </div>
           {!req.user_id && <div className="flex flex-wrap gap-2"><CopyLink />{!user && <Link href="/inscription?next=/demandes" className="btn btn-sm btn-line">Créer un compte</Link>}</div>}

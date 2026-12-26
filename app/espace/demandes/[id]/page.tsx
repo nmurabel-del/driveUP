@@ -14,6 +14,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const req = Number.isInteger(id) ? requestForOwner(id, u.id) : null;
   if (!req) notFound();
   return <RequestView req={req} side="owner" owner={{ name: u.company ?? u.name, phone: u.phone, email: u.email }}>
-    <Link href="/espace" className="mb-5 inline-flex items-center gap-2 font-medium text-bitume hover:text-ink"><ArrowLeft size={19} aria-hidden />Toutes les demandes</Link>
+    <Link href="/espace" className="mb-5 inline-flex items-center gap-2 font-medium text-second hover:text-ink"><ArrowLeft size={19} aria-hidden />Toutes les demandes</Link>
   </RequestView>;
 }

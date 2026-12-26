@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { answerRequest, leaveReview, sendMessage } from "@/lib/actions";
-import { dateFr, dateTimeFr, euro, plural, rentalDays, today } from "@/lib/format";
+import { dateFr, dateShort, dateTimeFr, euro, plural, rentalDays, today } from "@/lib/format";
 import { hasReview, markSeen, messagesOf } from "@/lib/queries";
 import type { ReqRow } from "@/lib/types";
+import { RouteLine } from "./route-line";
 import { CarImage } from "./car-card";
 import { ActionForm, StatusTag } from "./ui";
 
@@ -24,35 +25,38 @@ export function RequestView({ req, side, owner, children }: { req: ReqRow; side:
   }[req.status];
 
   return (
-    <div data-mode={rent ? "louer" : "acheter"} className="wrap max-w-[1060px] pt-8">
+    <div className="wrap max-w-[1060px] pt-8">
       {children}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="text-[clamp(1.9rem,4vw,2.6rem)]">{rent ? "Location" : "Achat"} {req.car.brand} {req.car.model}</h1><StatusTag status={req.status} />
+        <h1 className="title-page">{rent ? "Location" : "Achat"} {req.car.brand} {req.car.model}</h1><StatusTag status={req.status} />
       </div>
-      <p className="mt-2 text-lg text-bitume">{next}</p>
+      <p className="mt-2 text-lg text-second">{next}</p>
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_21rem]">
-        <section aria-label="Messages" className="flex min-w-0 flex-col rounded-2xl border border-ligne">
-          <h2 className="border-b border-ligne px-5 py-4 text-xl">Échanges avec {other.name}</h2>
+        <section aria-label="Messages" className="flex min-w-0 flex-col rounded-card border border-line">
+          <h2 className="border-b border-line px-5 py-4 text-xl">Échanges avec {other.name}</h2>
           <ul className="flex flex-1 flex-col justify-end gap-3 p-5">
-            {!messages.length && <li className="my-auto py-8 text-bitume">Aucun message pour l’instant.</li>}
+            {!messages.length && <li className="my-auto py-8 text-second">Aucun message pour l’instant.</li>}
             {messages.map((m) => (
-              <li key={m.id} className={`max-w-[85%] rounded-2xl px-4 py-3 ${m.sender === side ? "self-end rounded-br-sm bg-mode text-white" : "self-start rounded-bl-sm bg-brume"}`}>
+              <li key={m.id} className={`max-w-[85%] rounded-card px-4 py-3 ${m.sender === side ? "self-end rounded-br-sm bg-[#ffd9c0]" : "self-start rounded-bl-sm bg-surface"}`}>
                 <p className="whitespace-pre-line break-words">{m.body}</p>
-                <p className={`mt-1 text-[0.875rem] ${m.sender === side ? "text-white/85" : "text-bitume"}`}>{dateTimeFr(m.created_at)}</p>
+                <p className={`mt-1 text-[0.875rem] ${m.sender === side ? "text-ink/75" : "text-second"}`}>{dateTimeFr(m.created_at)}</p>
               </li>
             ))}
           </ul>
-          <ActionForm action={sendMessage} submit="Envoyer" pending="Envoi…" reset button="btn btn-main sm:self-end" className="flex flex-col gap-3 border-t border-ligne p-4">
+          <ActionForm action={sendMessage} submit="Envoyer" pending="Envoi…" reset button="btn btn-main sm:self-end" className="flex flex-col gap-3 border-t border-line p-4">
             {who}<label><span className="sr-only">Votre message</span><textarea name="body" rows={2} required maxLength={1500} className="field" placeholder={`Écrire à ${other.name}`} /></label>
           </ActionForm>
         </section>
 
         <div className="space-y-6">
-          <div className="overflow-hidden rounded-2xl bg-brume">
+          <div className="overflow-hidden rounded-card bg-surface">
             <Link href={`/vehicules/${req.car_id}`} className="block aspect-[3/2]"><CarImage car={req.car} eager /></Link>
             <dl className="space-y-3 p-5">
               {rent ? <>
-                <Line k="Départ" v={dateFr(req.start_date!)} /><Line k="Retour" v={dateFr(req.end_date!)} />
+                <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-line pb-4">
+                  <div><dt className="text-[14px] text-muted">Départ</dt><dd className="font-medium">{dateShort(req.start_date!)}</dd></div><RouteLine />
+                  <div className="text-right"><dt className="text-[14px] text-muted">Retour</dt><dd className="font-medium">{dateShort(req.end_date!)}</dd></div>
+                </div>
                 <Line k="Durée" v={plural(rentalDays(req.start_date!, req.end_date!), "jour")} /><Line k="Total" v={euro(req.total)} strong />
                 {!!req.car.deposit && <Line k="Caution" v={euro(req.car.deposit)} />}
               </> : <>
@@ -70,11 +74,11 @@ export function RequestView({ req, side, owner, children }: { req: ReqRow; side:
           )}
           {(side === "owner" || req.status === "accepted") && (
             <div><h2 className="mb-2 text-xl">Contacter {other.name}</h2>
-              <p><a className="font-medium text-mode underline underline-offset-4" href={`tel:${other.phone.replace(/[^\d+]/g, "")}`}>{other.phone}</a></p>
-              <p className="break-all"><a className="font-medium text-mode underline underline-offset-4" href={`mailto:${other.email}`}>{other.email}</a></p></div>
+              <p><a className="link" href={`tel:${other.phone.replace(/[^\d+]/g, "")}`}>{other.phone}</a></p>
+              <p className="break-all"><a className="link" href={`mailto:${other.email}`}>{other.email}</a></p></div>
           )}
           {canReview && (
-            <ActionForm action={leaveReview} submit="Publier mon avis" className="space-y-4 rounded-2xl border border-ligne p-5">
+            <ActionForm action={leaveReview} submit="Publier mon avis" className="space-y-4 rounded-card border border-line p-5">
               {who}<h2 className="text-xl">Comment ça s’est passé ?</h2>
               <label className="block"><span className="label">Note</span><select name="rating" className="field" defaultValue="5">{["5, excellent", "4, très bien", "3, correct", "2, décevant", "1, à éviter"].map((l) => <option key={l} value={l[0]}>{l}</option>)}</select></label>
               <label className="block"><span className="label">Commentaire</span><textarea name="comment" rows={3} required maxLength={800} className="field" /></label>
@@ -88,5 +92,5 @@ export function RequestView({ req, side, owner, children }: { req: ReqRow; side:
   );
 }
 const Line = ({ k, v, strong }: { k: string; v: string; strong?: boolean }) => (
-  <div className="flex items-baseline justify-between gap-4"><dt className="text-bitume">{k}</dt><dd className={strong ? "font-sign text-2xl font-bold" : "text-right font-medium"}>{v}</dd></div>
+  <div className="flex items-baseline justify-between gap-4"><dt className="text-second">{k}</dt><dd className={strong ? "text-2xl font-medium" : "text-right font-medium"}>{v}</dd></div>
 );

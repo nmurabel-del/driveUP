@@ -49,7 +49,7 @@ Avant une vraie mise en ligne, lancer le site avec `SEED=0` et un dossier `data/
 | Élément | Choix |
 | --- | --- |
 | Framework | Next.js (App Router), React, TypeScript |
-| Style | Tailwind CSS, polices Barlow |
+| Style | Tailwind CSS, police Instrument Sans |
 | Base de données | SQLite (`better-sqlite3`), sans serveur à installer |
 | Photos | Réduites dans le navigateur, puis converties en WebP sans métadonnées (`sharp`) |
 
@@ -64,7 +64,11 @@ SQLite et les photos vivent sur le disque : l'hébergement doit offrir un disque
 
 ## Design
 
-L'identité reprend la signalisation routière française : bleu autoroute pour **louer**, vert nationale pour **acheter**. Démarche guidée par le skill [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) d'Anthropic.
+Univers : la route en fin de journée. Des gris à peine chauds, un seul accent orange, de grandes photos, et une signature : le trait d'itinéraire du départ au retour (recherche, réservation, suivi, étapes).
+Les couleurs, rayons et animations sont définis en haut de `app/globals.css`.
+
+- Design guidé par le skill [`unslop`](https://github.com/heydamir/unslop) de Damir Sokolovsky (CC BY 4.0).
+- Photos de démonstration : Unsplash et Pexels, liste dans la page « À propos ».
 
 ## Limites actuelles
 

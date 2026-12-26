@@ -13,7 +13,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!car || car.owner_id !== u.id) notFound();
   return (
     <div className="wrap pt-9">
-      <h1 className="mb-8 text-[clamp(2.1rem,4.5vw,3rem)]">Modifier votre {car.brand} {car.model}</h1>
+      <h1 className="mb-8 title-page">Modifier votre {car.brand} {car.model}</h1>
       <ListingForm car={car} logged />
     </div>
   );

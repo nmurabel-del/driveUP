@@ -4,6 +4,7 @@ import { createRequest } from "@/lib/actions";
 import type { Mode } from "@/lib/constants";
 import { addDays, dateShort, euro, plural, rentalDays } from "@/lib/format";
 import { Calendar } from "./calendar";
+import { RouteLine } from "./route-line";
 import { ActionForm, ContactFields, Price } from "./ui";
 
 type Props = {
@@ -21,30 +22,34 @@ export function Booking({ car, busy, today, initial, user }: Props) {
   const days = start ? rentalDays(start, end || start) : 0;
 
   return (
-    <section id="reserver" data-mode={mode} aria-label={mode === "louer" ? "Réserver" : "Acheter"} className="scroll-mt-24 overflow-hidden rounded-2xl border-2 border-mode bg-white">
+    <section id="reserver" aria-label={mode === "louer" ? "Réserver" : "Acheter"} className="scroll-mt-24 overflow-hidden rounded-panel border border-line bg-white">
       {both && (
-        <div className="grid grid-cols-2 bg-brume p-1.5">
+        <div className="p-3 pb-0"><div className="switch flex">
           {(["louer", "acheter"] as const).map((m) => (
-            <button key={m} type="button" data-mode={m} aria-pressed={mode === m} onClick={() => setMode(m)}
-              className={`min-h-11 rounded-[10px] font-semibold ${mode === m ? "bg-mode text-white" : "text-bitume hover:text-ink"}`}>{m === "louer" ? "Louer" : "Acheter"}</button>
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
+              className="flex-1">{m === "louer" ? "Louer" : "Acheter"}</button>
           ))}
-        </div>
+        </div></div>
       )}
       <div className="p-5 sm:p-6">
         {mode === "louer" ? (
           <>
-            <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-2xl">Vos dates</h2><Price mode="louer" value={car.rent_price!} className="text-2xl" /></div>
+            <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl">Vos dates</h2><Price mode="louer" value={car.rent_price!} className="text-xl" /></div>
             <Calendar today={today} busy={busy} start={start} end={end} onChange={(s, e) => { setStart(s); setEnd(e); }} />
-            <p className="mt-3 text-bitume" aria-live="polite">
-              {!start ? "Touchez votre jour de départ, puis celui du retour."
-                : end ? <>Du {dateShort(start)} au {dateShort(end)}.</> : <>Départ le {dateShort(start)}. Touchez le jour du retour, ou continuez pour une seule journée.</>}
-            </p>
+            <div className="mt-4 rounded-card bg-surface p-4" aria-live="polite">
+              {start ? (
+                <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3">
+                  <span><span className="block text-[14px] text-muted">Départ</span><span className="font-medium">{dateShort(start)}</span></span><RouteLine />
+                  <span className="text-right"><span className="block text-[14px] text-muted">Retour</span><span className="font-medium">{dateShort(end || start)}</span></span>
+                </div>
+              ) : "Choisissez votre jour de départ, puis celui du retour"}
+            </div>
             {start && (
               <>
-                <dl className="mt-4 space-y-2 border-t border-ligne pt-4">
+                <dl className="mt-4 space-y-2 border-t border-line pt-4">
                   <div className="flex justify-between"><dt>{euro(car.rent_price!)} × {plural(days, "jour")}</dt><dd>{euro(days * car.rent_price!)}</dd></div>
-                  {!!car.deposit && <div className="flex justify-between text-bitume"><dt>Caution, rendue au retour</dt><dd>{euro(car.deposit)}</dd></div>}
-                  <div className="flex justify-between font-sign text-2xl font-bold"><dt>À payer</dt><dd>{euro(days * car.rent_price!)}</dd></div>
+                  {!!car.deposit && <div className="flex justify-between text-second"><dt>Caution, rendue au retour</dt><dd>{euro(car.deposit)}</dd></div>}
+                  <div className="flex justify-between text-xl font-medium"><dt>À payer</dt><dd>{euro(days * car.rent_price!)}</dd></div>
                 </dl>
                 <ActionForm key="rent" action={createRequest} submit="Demander à réserver" pending="Envoi de votre demande…" className="mt-5 space-y-4">
                   <input type="hidden" name="car_id" value={car.id} /><input type="hidden" name="type" value="rent" />
@@ -58,7 +63,7 @@ export function Booking({ car, busy, today, initial, user }: Props) {
           </>
         ) : (
           <>
-            <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-2xl">Voir et essayer</h2><Price mode="acheter" value={car.sale_price!} className="text-2xl" /></div>
+            <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl">Voir et essayer</h2><Price mode="acheter" value={car.sale_price!} className="text-xl" /></div>
             <ActionForm key="buy" action={createRequest} submit="Demander une visite" pending="Envoi de votre demande…" className="space-y-4">
               <input type="hidden" name="car_id" value={car.id} /><input type="hidden" name="type" value="buy" />
               <div className="grid grid-cols-2 gap-3">

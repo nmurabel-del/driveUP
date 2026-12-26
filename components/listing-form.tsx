@@ -3,9 +3,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ImagePlus, Star, Trash2 } from "lucide-react";
 import { saveCar } from "@/lib/actions";
-import { BODIES, BRANDS, CITIES, COLORS, FEATURES, FUELS, GEARBOXES, MAX_PHOTOS, type BodyType } from "@/lib/constants";
+import { BODIES, BRANDS, CITIES, COLOR_HEX, COLORS, FEATURES, FUELS, GEARBOXES, MAX_PHOTOS, type BodyType } from "@/lib/constants";
 import type { Car } from "@/lib/types";
-import { CarArt, colorHex } from "./car-art";
 import { CarCard } from "./car-card";
 import { ContactFields, Field, FormError } from "./ui";
 
@@ -89,19 +88,19 @@ export function ListingForm({ car, logged, city }: { car?: Car; logged: boolean;
       <form ref={form} noValidate onSubmit={(e) => { e.preventDefault(); submit(); }} className="min-w-0">
         {car && <input type="hidden" name="id" value={car.id} />}
         <div className="mb-8">
-          <p className="text-bitume">Étape {step + 1} sur {steps.length}</p>
+          <p className="text-second">Étape {step + 1} sur {steps.length}</p>
           <h2 ref={top} tabIndex={-1} className="mt-1 text-3xl outline-none focus-visible:shadow-none">{steps[step]}</h2>
-          <div aria-hidden className="mt-4 flex gap-1.5">{steps.map((s, i) => <span key={s} className={`h-2 flex-1 rounded-sm transition-colors ${i <= step ? "bg-mode" : "bg-ligne"}`} />)}</div>
+          <div aria-hidden className="mt-4 flex gap-1.5">{steps.map((s, i) => <span key={s} className={`h-1 flex-1 rounded-full transition-colors ${i <= step ? "bg-accent" : "bg-line"}`} />)}</div>
         </div>
 
         <div {...box(0)}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Marque" list="marques" required maxLength={40} placeholder="Renault" autoComplete="off" {...bind("brand")} />
+            <Field label="Marque" list="marques" required maxLength={40} placeholder="Volkswagen" autoComplete="off" {...bind("brand")} />
             <datalist id="marques">{BRANDS.map((b) => <option key={b} value={b} />)}</datalist>
-            <Field label="Modèle" required maxLength={40} placeholder="Clio" autoComplete="off" {...bind("model")} />
+            <Field label="Modèle" required maxLength={40} placeholder="Polo" autoComplete="off" {...bind("model")} />
           </div>
-          {chips("body", "Type de véhicule", Object.entries(BODIES).map(([k, l]) => [k, <span key={k} className="w-full py-2 text-center"><CarArt body={k as BodyType} color={v.color} className="w-full" />{l}</span>]), "grid grid-cols-2 gap-2 sm:grid-cols-3")}
-          {chips("color", "Couleur", COLORS.map((c) => [c, <span key={c} className="flex items-center gap-2"><span className="size-5 rounded-full border border-black/20" style={{ background: colorHex(c) }} />{c}</span>]))}
+          {chips("body", "Type de véhicule", Object.entries(BODIES))}
+          {chips("color", "Couleur", COLORS.map((c) => [c, <span key={c} className="flex items-center gap-2"><span className="size-5 rounded-full border border-black/20" style={{ background: COLOR_HEX[c] }} />{c}</span>]))}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Année" type="number" inputMode="numeric" min={1950} max={new Date().getFullYear() + 1} required placeholder="2020" {...bind("year")} />
             <Field label="Kilométrage" type="number" inputMode="numeric" min={0} max={1500000} required placeholder="45000" {...bind("km")} />
@@ -120,15 +119,15 @@ export function ListingForm({ car, logged, city }: { car?: Car; logged: boolean;
 
         <div {...box(1)}>
           <p className="text-lg">Choisissez l’un, l’autre ou les deux.</p>
-          <div data-mode="louer" className={`rounded-2xl border-2 p-5 ${v.rent ? "border-mode" : "border-ligne"}`}>
-            <label className="flex cursor-pointer items-center gap-3 text-xl font-semibold"><input type="checkbox" name="rent" checked={v.rent} onChange={(e) => set("rent", e.target.checked)} className="size-6 accent-mode" />Je la loue</label>
+          <div className={`rounded-card border p-5 ${v.rent ? "border-accent" : "border-line"}`}>
+            <label className="flex cursor-pointer items-center gap-3 text-xl font-medium"><input type="checkbox" name="rent" checked={v.rent} onChange={(e) => set("rent", e.target.checked)} className="size-6 accent-accent" />Je la loue</label>
             {v.rent && <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field label="Prix par jour (€)" type="number" inputMode="numeric" min={5} max={5000} required placeholder="35" {...bind("rent_price")} />
               <Field label="Caution (€)" type="number" inputMode="numeric" min={0} max={20000} hint="Rendue au retour du véhicule." {...bind("deposit")} />
             </div>}
           </div>
-          <div data-mode="acheter" className={`rounded-2xl border-2 p-5 ${v.sale ? "border-mode" : "border-ligne"}`}>
-            <label className="flex cursor-pointer items-center gap-3 text-xl font-semibold"><input type="checkbox" name="sale" checked={v.sale} onChange={(e) => set("sale", e.target.checked)} className="size-6 accent-mode" />Je la vends</label>
+          <div className={`rounded-card border p-5 ${v.sale ? "border-accent" : "border-line"}`}>
+            <label className="flex cursor-pointer items-center gap-3 text-xl font-medium"><input type="checkbox" name="sale" checked={v.sale} onChange={(e) => set("sale", e.target.checked)} className="size-6 accent-accent" />Je la vends</label>
             {v.sale && <Field className="mt-5 sm:max-w-[50%]" label="Prix de vente (€)" type="number" inputMode="numeric" min={100} max={2000000} required placeholder="12900" {...bind("sale_price")} />}
           </div>
         </div>
@@ -137,24 +136,24 @@ export function ListingForm({ car, logged, city }: { car?: Car; logged: boolean;
           <fieldset><legend className="label">Photos ({photos.length} sur {MAX_PHOTOS})</legend>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {photos.map((p, i) => (
-                <div key={p.key} className="relative aspect-[3/2] overflow-hidden rounded-xl bg-brume">
+                <div key={p.key} className="relative aspect-[3/2] overflow-hidden rounded-card bg-surface">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.url} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
                   <div className="absolute inset-x-2 top-2 flex justify-between">
-                    {i === 0 ? <span className="self-start rounded-md bg-ink px-2 py-0.5 text-[0.9rem] font-medium text-white">Principale</span>
+                    {i === 0 ? <span className="self-start rounded-md bg-white px-2 py-0.5 text-[14px] font-medium text-ink">Principale</span>
                       : <button type="button" className="grid size-10 place-items-center rounded-full bg-white shadow" aria-label={`Mettre la photo ${i + 1} en premier`} onClick={() => setPhotos([p, ...photos.filter((x) => x !== p)])}><Star size={18} /></button>}
                     <button type="button" className="grid size-10 place-items-center rounded-full bg-white text-stop shadow" aria-label={`Retirer la photo ${i + 1}`} onClick={() => setPhotos(photos.filter((x) => x !== p))}><Trash2 size={18} /></button>
                   </div>
                 </div>
               ))}
               {photos.length < MAX_PHOTOS && (
-                <label className="relative flex aspect-[3/2] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-[#a9b5c6] p-3 text-center font-semibold hover:border-mode hover:bg-mode-soft has-focus-visible:border-mode">
+                <label className="relative flex aspect-[3/2] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-card border-2 border-dashed border-[#a9b5c6] p-3 text-center font-medium hover:border-accent hover:bg-accent-soft has-focus-visible:border-accent">
                   <ImagePlus size={26} aria-hidden />{loading ? "Préparation…" : "Ajouter des photos"}
                   <input type="file" accept="image/*" multiple disabled={loading} className="absolute inset-0 cursor-pointer opacity-0" onChange={(e) => { const input = e.target; addPhotos(input.files).then(() => { input.value = ""; }); }} />
                 </label>
               )}
             </div>
-            <p className="hint mt-2">Commencez par une vue de trois quarts avant. Sans photo, nous affichons une illustration du véhicule.</p>
+            <p className="hint mt-2">Commencez par une vue de trois quarts avant. Les annonces avec photos sont bien plus faciles à choisir.</p>
           </fieldset>
           <label className="block"><span className="label">Description</span>
             <textarea rows={7} required maxLength={3000} className="field" placeholder="État général, entretien, lieu de remise des clés…" {...bind("description")} /></label>
@@ -165,7 +164,7 @@ export function ListingForm({ car, logged, city }: { car?: Car; logged: boolean;
 
         {!logged && (
           <div {...box(3)}>
-            <p className="text-lg">Ces informations créent votre compte. Vous y retrouverez vos annonces et les demandes reçues. <Link href="/connexion?next=/deposer" className="font-semibold text-mode underline underline-offset-4">J’ai déjà un compte</Link></p>
+            <p className="text-lg">Ces informations créent votre compte. Vous y retrouverez vos annonces et les demandes reçues. <Link href="/connexion?next=/deposer" className="link">J’ai déjà un compte</Link></p>
             {chips("kind", "Vous êtes", [["particulier", "Particulier"], ["pro", "Professionnel"]])}
             {v.kind === "pro" && <Field label="Nom de la société" name="company" required maxLength={80} autoComplete="organization" />}
             <ContactFields />
@@ -183,7 +182,7 @@ export function ListingForm({ car, logged, city }: { car?: Car; logged: boolean;
       </form>
 
       <aside className="hidden lg:block" aria-label="Aperçu de l’annonce"><div className="sticky top-28">
-        <p className="mb-3 font-semibold">Aperçu de votre annonce</p>
+        <p className="mb-3 font-medium">Aperçu de votre annonce</p>
         <CarCard preview car={{
           brand: v.brand || "Marque", model: v.model || "et modèle", version: v.version || null, year: n(v.year) || new Date().getFullYear(), km: n(v.km), fuel: v.fuel || "Énergie",
           gearbox: v.gearbox, body: v.body || "citadine", color: v.color, city: v.city || "Votre ville", rent_price: v.rent && n(v.rent_price) ? n(v.rent_price) : null,

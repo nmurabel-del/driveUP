@@ -22,42 +22,46 @@ const AC = "Climatisation", BT = "Bluetooth", CP = "Apple CarPlay / Android Auto
   GPS = "GPS", CH = "Sièges chauffants", TOIT = "Toit ouvrant", ATT = "Attelage", BAR = "Barres de toit", KEY = "Accès sans clé", KID = "Siège enfant";
 
 const CARS: S[] = [
-  ["clio", 1, "Renault", "Clio", "V TCe 90 Intens", 2021, 38200, "Essence", "Manuelle", "citadine", 5, 5, 90, "Orange", "Lyon", 34, 500, null, [AC, BT, CP, CAM, REG], "Petite, sobre et facile à garer. Parfaite pour la ville comme pour un week-end dans les monts du Lyonnais.\n\nRemise des clés à la Part-Dieu, à cinq minutes de la gare. Pneus toutes saisons."],
-  ["fiat500", 3, "Fiat", "500", "1.0 Hybrid", 2022, 21400, "Hybride", "Manuelle", "citadine", 4, 3, 70, "Blanc", "Marseille", 32, 500, 12400, [AC, BT, CP, REG], "Ma petite 500 se faufile partout. Idéale pour les calanques, elle consomme très peu.\n\nJe la loue en attendant de la vendre : vous pouvez l'essayer avant d'acheter."],
+  ["polo", 1, "Volkswagen", "Polo", "1.2 TSI 90 Lounge", 2017, 68200, "Essence", "Manuelle", "citadine", 5, 5, 90, "Bleu", "Lyon", 34, 500, null, [AC, BT, REG], "Petite, sobre et facile à garer. Parfaite pour la ville comme pour un week-end dans les monts du Lyonnais.\n\nRemise des clés à la Part-Dieu, à cinq minutes de la gare. Pneus toutes saisons."],
   ["model3", 6, "Tesla", "Model 3", "Grande Autonomie", 2023, 29800, "Électrique", "Automatique", "berline", 5, 4, 351, "Blanc", "Nantes", 89, 1500, 34900, [AC, GPS, BT, CAM, REG, CH, KEY], "Environ 500 km d'autonomie en usage mixte. Câble de recharge fourni.\n\nNous prenons un quart d'heure au départ pour vous expliquer la recharge et les aides à la conduite."],
-  ["p3008", 2, "Peugeot", "3008", "Hybrid 225 e-EAT8 GT", 2022, 41500, "Hybride", "Automatique", "suv", 5, 5, 225, "Gris", "Bordeaux", null, null, 27900, [AC, GPS, BT, CP, CAM, REG, CH, KEY], "Première main, entretien suivi chez nous. Hybride rechargeable, idéale si vous roulez en ville la semaine.\n\nGarantie 12 mois, reprise de votre véhicule possible."],
-  ["mini", 4, "Mini", "Cabrio", "Cooper S", 2021, 26700, "Essence", "Automatique", "cabriolet", 4, 2, 178, "Bleu", "Nice", 95, 1500, null, [AC, GPS, BT, CP, CAM, CH], "La corniche, cheveux au vent. La capote s'ouvre en 18 secondes, même en roulant à petite allure.\n\nLivraison possible à la gare de Nice-Ville."],
-  ["trafic", 1, "Renault", "Trafic", "L1H1 dCi 130", 2019, 98400, "Diesel", "Manuelle", "utilitaire", 3, 4, 130, "Blanc", "Lyon", 59, 900, null, [AC, BT, REG, ATT], "Le bon format pour un déménagement : 5,2 m³ et un permis B suffit. Sangles et couvertures fournies.\n\nParking facile pour charger devant chez moi."],
-  ["golf", 5, "Volkswagen", "Golf", "8 1.5 TSI 130 Life", 2021, 47300, "Essence", "Manuelle", "citadine", 5, 5, 130, "Bleu", "Paris", 48, 800, 20900, [AC, GPS, BT, CP, REG], "Confortable sur autoroute, consommation autour de 5,5 L. Stationnée en parking fermé dans le 12e.\n\nVendue ou louée, au choix."],
-  ["duster", 3, "Dacia", "Duster", "Blue dCi 115 4x4", 2020, 72100, "Diesel", "Manuelle", "suv", 5, 5, 115, "Orange", "Marseille", 45, 700, null, [AC, BT, CP, CAM, REG, BAR], "Quatre roues motrices et barres de toit : prête pour le Verdon ou les pistes.\n\nChaînes à neige dans le coffre l'hiver."],
-  ["v60", 2, "Volvo", "V60", "B4 197 Momentum", 2020, 68900, "Diesel", "Automatique", "break", 5, 5, 197, "Gris", "Bordeaux", null, null, 25400, [AC, GPS, BT, CP, CAM, REG, CH, ATT], "Un grand coffre, des sièges remarquables. Carnet complet, distribution vérifiée, quatre pneus neufs.\n\nVisible au garage du mardi au samedi."],
-  ["zoe", 6, "Renault", "Zoe", "R110 Zen 52 kWh", 2021, 33600, "Électrique", "Automatique", "citadine", 5, 5, 108, "Bleu", "Nantes", 36, 500, 13900, [AC, GPS, BT, CP, REG, KEY], "Batterie incluse, certificat d'état de santé à 94 %. Environ 300 km d'autonomie en ville.\n\nUne bonne façon de tester l'électrique avant d'en acheter une."],
-  ["mx5", 4, "Mazda", "MX-5", "2.0 Skyactiv-G 184", 2020, 31200, "Essence", "Manuelle", "cabriolet", 2, 2, 184, "Rouge", "Nice", 85, 1500, 25900, [AC, GPS, BT, CP, CH], "Le roadster par excellence : léger, précis, joyeux. Deux places et un coffre pour deux sacs souples.\n\nIdéal pour le col de Turini."],
-  ["c3", 3, "Citroën", "C3", "PureTech 83 Feel", 2019, 61800, "Essence", "Manuelle", "citadine", 5, 5, 83, "Rouge", "Marseille", 27, 400, 9400, [AC, BT, REG], "Confortable et économique. Quelques petites traces de stationnement sur le pare-chocs arrière, visibles à la visite.\n\nContrôle technique de moins de six mois."],
-  ["serie3", 2, "BMW", "Série 3", "320d Business Design", 2019, 84600, "Diesel", "Automatique", "berline", 5, 4, 190, "Noir", "Bordeaux", null, null, 24500, [AC, GPS, BT, CAM, REG, CH], "Berline routière en très bon état, entretien exclusivement dans le réseau.\n\nGarantie 6 mois, financement possible."],
-  ["yaris", 6, "Toyota", "Yaris", "Hybride 116h Design", 2022, 24900, "Hybride", "Automatique", "citadine", 5, 5, 116, "Rouge", "Nantes", 39, 600, 17800, [AC, BT, CP, CAM, REG], "Elle roule en électrique la majorité du temps en ville. Autour de 4 L aux 100.\n\nGarantie constructeur encore active."],
-  ["octavia", 5, "Skoda", "Octavia", "Combi 2.0 TDI 150", 2021, 77500, "Diesel", "Automatique", "break", 5, 5, 150, "Gris", "Paris", 55, 800, null, [AC, GPS, BT, CP, REG, BAR, KID], "640 litres de coffre et un siège enfant (9 à 18 kg) sur demande. La voiture des vacances en famille.\n\nTélépéage installé, à régler au retour."],
-  ["kona", 6, "Hyundai", "Kona", "Electric 64 kWh", 2021, 45200, "Électrique", "Automatique", "suv", 5, 5, 204, "Bleu", "Rennes", 52, 800, 21900, [AC, GPS, BT, CP, CAM, REG, CH], "Plus de 400 km d'autonomie réelle, recharge rapide. Pompe à chaleur, utile l'hiver.\n\nVisible à notre agence de Rennes."],
-  ["p208", 2, "Peugeot", "208", "PureTech 100 Allure", 2020, 52300, "Essence", "Manuelle", "citadine", 5, 5, 100, "Jaune", "Bordeaux", 35, 500, 13500, [AC, BT, CP, CAM, REG], "Un seul propriétaire, révision faite en début d'année.\n\nPossibilité de la louer trois jours avant de vous décider."],
-  ["kangoo", 1, "Renault", "Kangoo", "Blue dCi 95", 2020, 69700, "Diesel", "Manuelle", "utilitaire", 2, 4, 95, "Blanc", "Lyon", 42, 600, 11900, [AC, BT, REG], "Compacte pour un utilitaire, elle rentre dans tous les parkings. 3,6 m³ : un canapé deux places passe.\n\nDiable disponible gratuitement."],
+  ["slk", 4, "Mercedes-Benz", "SLK", "200 Pack AMG", 2015, 58700, "Essence", "Automatique", "cabriolet", 2, 2, 184, "Rouge", "Nice", 95, 1500, 23900, [AC, GPS, BT, REG, CH], "La corniche, cheveux au vent. Le toit rigide se replie en vingt secondes environ.\n\nLivraison possible à la gare de Nice-Ville."],
+  ["rav4", 6, "Toyota", "RAV4", "Hybride 218", 2021, 41500, "Hybride", "Automatique", "suv", 5, 5, 218, "Gris", "Nantes", 62, 900, 28900, [AC, GPS, BT, CP, CAM, REG, BAR], "Spacieux et peu gourmand, autour de 6 L aux 100. Le coffre avale une poussette et les valises.\n\nEntretien suivi dans le réseau."],
+  ["combi", 1, "Volkswagen", "Combi", "T2 aménagé", 1974, 85000, "Essence", "Manuelle", "utilitaire", 4, 4, 50, "Orange", "Lyon", 110, 1500, null, [BAR], "Banquette-lit, petite cuisine et rideaux : tout est là pour partir quelques jours. On roule tranquillement, 90 km/h au plus.\n\nJe vous explique la boîte et les petites habitudes du moteur au départ."],
+  ["serie3", 2, "BMW", "Série 3", "320d M Sport", 2017, 94600, "Diesel", "Automatique", "berline", 5, 4, 190, "Blanc", "Bordeaux", null, null, 21900, [AC, GPS, BT, CAM, REG, CH], "Berline routière en très bon état, carnet complet.\n\nGarantie 6 mois, financement possible."],
+  ["focus", 1, "Ford", "Focus", "1.0 EcoBoost 125 Titanium", 2016, 87300, "Essence", "Manuelle", "citadine", 5, 5, 125, "Gris", "Lyon", 32, 500, 8900, [AC, BT, REG, ATT], "Fiable et agréable sur route, avec un vrai coffre. Quelques traces de stationnement sur le pare-chocs arrière.\n\nContrôle technique de moins de six mois."],
+  ["wrangler", 3, "Jeep", "Wrangler", "Unlimited Sahara", 2016, 78100, "Diesel", "Automatique", "suv", 5, 5, 200, "Rouge", "Marseille", 79, 1200, null, [AC, GPS, BT, REG, CH, ATT], "Quatre roues motrices et toit démontable : prête pour le Verdon ou les pistes.\n\nChaînes à neige dans le coffre l'hiver."],
+  ["evoque", 2, "Land Rover", "Range Rover Evoque", "SD4 Dynamic", 2014, 102400, "Diesel", "Automatique", "suv", 4, 3, 190, "Blanc", "Bordeaux", null, null, 19900, [AC, GPS, BT, CAM, REG, CH, TOIT], "Version trois portes. Distribution vérifiée, quatre pneus neufs.\n\nVisible au garage du mardi au samedi."],
+  ["corolla", 6, "Toyota", "Corolla", "Berline Hybride 122", 2020, 49800, "Hybride", "Automatique", "berline", 5, 4, 122, "Blanc", "Nantes", 42, 600, 17800, [AC, BT, CP, CAM, REG], "Elle roule en électrique une bonne partie du temps en ville. Autour de 4,5 L aux 100.\n\nGarantie constructeur encore active."],
+  ["a5", 5, "Audi", "A5 Sportback", "2.0 TDI 177 S line", 2014, 118500, "Diesel", "Automatique", "berline", 5, 5, 177, "Bleu", "Paris", 58, 900, 16900, [AC, GPS, BT, REG, CH], "Confortable sur autoroute, consommation autour de 5,5 L. Stationnée en parking fermé dans le 12e.\n\nVendue ou louée, au choix."],
+  ["spyder", 4, "Porsche", "718 Spyder", "4.0", 2021, 18900, "Essence", "Manuelle", "cabriolet", 2, 2, 420, "Jaune", "Nice", 290, 4000, null, [AC, GPS, BT, CP, CH], "Une vraie voiture de conduite, pour un anniversaire ou le col de Turini.\n\nConducteur de 25 ans minimum, cinq ans de permis."],
+  ["classeg", 4, "Mercedes-Benz", "Classe G", "350 d", 2016, 71200, "Diesel", "Automatique", "suv", 5, 5, 245, "Argent", "Nice", 190, 3000, 74900, [AC, GPS, BT, CAM, REG, CH, TOIT, ATT], "Révision complète en début de saison. Très demandé l'hiver pour monter aux stations.\n\nRéservez quelques semaines à l'avance."],
+  ["i30", 5, "Hyundai", "i30 N", "Performance 275", 2019, 52600, "Essence", "Manuelle", "citadine", 5, 5, 275, "Rouge", "Paris", null, null, 23500, [AC, GPS, BT, CP, CAM, REG, CH, KEY], "Compacte sportive entièrement d'origine, jamais allée sur circuit.\n\nEssai possible le week-end sur rendez-vous."],
+  ["expedition", 3, "Ford", "Expedition", "3.5 V6 Limited", 2019, 66300, "Essence", "Automatique", "suv", 7, 5, 375, "Blanc", "Marseille", 105, 1500, null, [AC, GPS, BT, CP, CAM, REG, CH, KEY, ATT, KID], "Sept vraies places et un coffre immense : la voiture des grandes familles et des groupes.\n\nSiège enfant (9 à 18 kg) prêté sur demande."],
+  ["a3", 6, "Audi", "A3 Berline", "35 TFSI S line", 2018, 63900, "Essence", "Automatique", "berline", 5, 4, 150, "Gris", "Rennes", 49, 700, 20500, [AC, GPS, BT, CP, REG, CH], "Bien équipée, silencieuse, parfaite pour les trajets professionnels.\n\nVisible à notre agence de Rennes."],
+  ["rs6", 2, "Audi", "RS6 Avant", "4.0 V8 TFSI", 2016, 89700, "Essence", "Automatique", "break", 5, 5, 560, "Noir", "Bordeaux", null, null, 62900, [AC, GPS, BT, CAM, REG, CH, TOIT, KEY], "Un break familial au tempérament de sportive. Historique limpide, deux propriétaires.\n\nGarantie 12 mois, reprise de votre véhicule possible."],
+  ["models", 5, "Tesla", "Model S", "75D", 2015, 121000, "Électrique", "Automatique", "berline", 5, 5, 333, "Noir", "Paris", 75, 1200, null, [AC, GPS, BT, CAM, REG, CH, KEY], "Grand coffre à l'avant et à l'arrière, environ 380 km d'autonomie.\n\nRemise des clés près de la porte de Vincennes."],
+  ["tacoma", 3, "Toyota", "Tacoma", "TRD équipé", 2018, 83400, "Essence", "Automatique", "utilitaire", 5, 4, 278, "Beige", "Marseille", 98, 1500, 36500, [AC, BT, CAM, REG, ATT, BAR], "Pick-up préparé pour le voyage : tente de toit, éclairage et rangements.\n\nUne journée de prise en main conseillée avant un long départ."],
+  ["serie4", 2, "BMW", "Série 4 Coupé", "430i M Sport", 2017, 72800, "Essence", "Automatique", "coupe", 4, 2, 252, "Bleu", "Bordeaux", 69, 1200, 25900, [AC, GPS, BT, REG, CH], "Un coupé élégant et facile au quotidien. Possibilité de le louer trois jours avant de vous décider.\n\nRévision faite en début d'année."],
+  ["mga", 4, "MG", "MGA", "1600 Roadster", 1960, 48000, "Essence", "Manuelle", "cabriolet", 2, 2, 80, "Rouge", "Nice", 180, 2500, null, [], "Pour un mariage ou une balade dans l'arrière-pays. Entretenue par un spécialiste.\n\nLocation avec prise en main d'une demi-heure."],
+  ["accent", 5, "Hyundai", "Accent", "1.4 Blue", 2018, 59400, "Essence", "Manuelle", "berline", 5, 4, 100, "Noir", "Paris", 29, 400, 9400, [AC, BT, REG], "Simple, propre et économique. Idéale pour quelques jours en Île-de-France.\n\nParking gratuit juste à côté du lieu de remise des clés."],
+  ["panamera", 4, "Porsche", "Panamera", "4S", 2018, 54100, "Essence", "Automatique", "berline", 4, 5, 440, "Noir", "Nice", 240, 4000, 68900, [AC, GPS, BT, CP, CAM, REG, CH, KEY, TOIT], "Quatre vraies places et un confort de grande routière.\n\nConducteur de 25 ans minimum, cinq ans de permis."],
 ];
 
 const REVIEWS: [car: string, author: string, rating: number, comment: string, daysAgo: number][] = [
-  ["clio", "Léa M.", 5, "Voiture impeccable, remise des clés en cinq minutes. Je recommande.", 18],
-  ["clio", "Antoine R.", 5, "Très arrangeant sur l'heure de retour, voiture propre.", 47],
-  ["clio", "Nadia K.", 4, "Tout s'est bien passé. Le plein n'était pas complet au départ mais c'était noté.", 80],
-  ["fiat500", "Paul D.", 5, "Parfaite pour les petites rues de Marseille.", 25],
+  ["polo", "Léa M.", 5, "Voiture impeccable, remise des clés en cinq minutes. Je recommande.", 18],
+  ["polo", "Antoine R.", 5, "Très arrangeant sur l'heure de retour, voiture propre.", 47],
+  ["polo", "Nadia K.", 4, "Tout s'est bien passé. Le plein n'était pas complet au départ mais c'était noté.", 80],
   ["model3", "Élodie V.", 5, "Explications très claires pour la recharge, aucun stress.", 12],
   ["model3", "Marc T.", 4, "Super voiture. Prévoir un peu de temps pour prendre l'écran en main.", 39],
-  ["mini", "Julie B.", 5, "Week-end magique sur la corniche.", 60],
-  ["trafic", "Sami H.", 5, "Déménagement fait en une journée, sangles et couvertures bien pratiques.", 9],
-  ["trafic", "Claire P.", 4, "Bon état, bonne communication.", 33],
-  ["golf", "Vincent L.", 4, "Confortable, parking un peu difficile à trouver.", 28],
-  ["duster", "Chloé F.", 5, "Idéal pour le Verdon, rien à redire.", 51],
-  ["mx5", "Romain G.", 5, "Un vrai plaisir à conduire !", 70],
-  ["octavia", "Famille Petit", 5, "Énorme coffre, siège enfant déjà installé. Merci !", 21],
-  ["zoe", "Manon C.", 4, "Première fois en électrique, convaincue.", 15],
-  ["kangoo", "Lucas N.", 5, "Exactement ce qu'il fallait pour transporter un canapé.", 44],
+  ["slk", "Julie B.", 5, "Week-end parfait sur la corniche.", 60],
+  ["combi", "Sami H.", 5, "Trois jours dans le Vercors, un souvenir pour la vie. Tout était propre et expliqué.", 9],
+  ["combi", "Claire P.", 4, "Il faut aimer rouler doucement, mais quel plaisir.", 33],
+  ["a5", "Vincent L.", 4, "Confortable, parking un peu difficile à trouver.", 28],
+  ["wrangler", "Chloé F.", 5, "Idéal pour le Verdon, rien à redire.", 51],
+  ["spyder", "Romain G.", 5, "Une voiture exceptionnelle, accueil très professionnel.", 70],
+  ["expedition", "Famille Petit", 5, "Énorme coffre, siège enfant déjà installé. Merci.", 21],
+  ["corolla", "Manon C.", 4, "Première fois en hybride, convaincue.", 15],
+  ["focus", "Lucas N.", 5, "Exactement ce qu'il fallait pour la semaine.", 44],
 ];
 
 export function seed(d: Database) {
@@ -93,13 +97,13 @@ export function seed(d: Database) {
       price * rentalDays(s, e), status, iso(ago), iso(ago));
     msg.run(r.lastInsertRowid, "client", text, iso(ago));
   };
-  rent("clio", "Julien Faure", 6, 9, "accepted", 3, "Bonjour, je descends du train à 10 h. Est-ce que 10 h 30 vous irait ?");
-  rent("clio", "Sarah Lopez", 14, 16, "pending", 0.2, "Bonjour, je cherche une voiture pour un week-end à Annecy. Les pneus conviennent-ils pour la neige ?");
-  rent("trafic", "Mathieu Colin", 4, 4, "pending", 0.6, "Bonjour, c'est pour un déménagement dans le 7e. Est-il possible de la prendre à 8 h ?");
+  rent("polo", "Julien Faure", 6, 9, "accepted", 3, "Bonjour, je descends du train à 10 h. Est-ce que 10 h 30 vous irait ?");
+  rent("polo", "Sarah Lopez", 14, 16, "pending", 0.2, "Bonjour, je cherche une voiture pour un week-end à Annecy. Les pneus conviennent-ils pour la neige ?");
+  rent("combi", "Mathieu Colin", 4, 6, "pending", 0.6, "Bonjour, nous partons trois jours dans le Vercors. Est-il possible de le prendre à 8 h ?");
   rent("model3", "Alice Morel", 3, 5, "accepted", 5, "Bonjour, je la prends pour un aller-retour à Rennes.");
-  rent("mini", "Pierre Vidal", 8, 12, "accepted", 6, "Bonjour, livraison à la gare possible ?");
-  const v = req.run(newToken(), newRef(), ids.kangoo, "buy", "Nora Haddad", "nora.haddad@exemple.fr", "06 00 00 00 11", null, null, addDays(T, 5), 11200, "pending", iso(0.4), iso(0.4));
-  msg.run(v.lastInsertRowid, "client", "Bonjour, je suis fleuriste et la Kangoo m'intéresse. Seriez-vous d'accord pour 11 200 € ?", iso(0.4));
+  rent("slk", "Pierre Vidal", 8, 12, "accepted", 6, "Bonjour, livraison à la gare possible ?");
+  const v = req.run(newToken(), newRef(), ids.focus, "buy", "Nora Haddad", "nora.haddad@exemple.fr", "06 00 00 00 11", null, null, addDays(T, 5), 8500, "pending", iso(0.4), iso(0.4));
+  msg.run(v.lastInsertRowid, "client", "Bonjour, la Focus m'intéresse pour mes trajets quotidiens. Seriez-vous d'accord pour 8 500 € ?", iso(0.4));
 }
 
 export const newToken = () => randomBytes(18).toString("base64url");

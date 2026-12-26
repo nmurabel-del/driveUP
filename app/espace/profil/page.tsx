@@ -11,8 +11,8 @@ export default async function Page() {
   if (!u) redirect("/connexion?next=/espace/profil");
   return (
     <div className="wrap max-w-[620px] pt-9">
-      <h1 className="text-[2.35rem]">Mon profil</h1>
-      <p className="mb-8 mt-2 text-lg text-bitume">Votre téléphone et votre e-mail ne sont transmis qu’aux personnes dont vous acceptez la demande. <Link className="font-semibold text-autoroute underline underline-offset-4" href={`/vendeurs/${u.id}`}>Voir mon profil public</Link></p>
+      <h1 className="title-page">Mon profil</h1>
+      <p className="mb-8 mt-2 text-lg text-second">Votre téléphone et votre e-mail ne sont transmis qu’aux personnes dont vous acceptez la demande. <Link className="link" href={`/vendeurs/${u.id}`}>Voir mon profil public</Link></p>
       <ActionForm action={updateProfile} submit="Enregistrer" done="Profil enregistré" className="space-y-5">
         {u.kind === "pro" && <Field label="Nom de la société" name="company" required defaultValue={u.company ?? ""} />}
         <Field label="Votre nom" name="name" autoComplete="name" required defaultValue={u.name} />

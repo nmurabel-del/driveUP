@@ -10,10 +10,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   const { next = "" } = await searchParams;
   return (
     <div className="wrap max-w-[500px] pt-12">
-      <h1 className="text-[2.35rem]">Créer un compte</h1>
-      <p className="mb-8 mt-2 text-lg text-bitume">Vos annonces et vos demandes au même endroit, sur tous vos appareils.</p>
+      <h1 className="title-page">Créer un compte</h1>
+      <p className="mb-8 mt-2 text-lg text-second">Vos annonces et vos demandes au même endroit, sur tous vos appareils.</p>
       <SignUpForm next={next} />
-      <p className="mt-6">Déjà inscrit ? <Link className="font-semibold text-autoroute underline underline-offset-4" href={`/connexion${next ? `?next=${encodeURIComponent(next)}` : ""}`}>Se connecter</Link></p>
+      <p className="mt-6">Déjà inscrit ? <Link className="link" href={`/connexion${next ? `?next=${encodeURIComponent(next)}` : ""}`}>Se connecter</Link></p>
     </div>
   );
 }

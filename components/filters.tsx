@@ -64,14 +64,14 @@ export function Filters({ f, total, today, children }: { f: F; total: number; to
   );
 
   return (
-    <div data-mode={f.mode}>
-      <div className="bg-mode text-white transition-colors duration-300">
+    <div>
+      <div className="border-b border-line bg-surface">
         {!open && (
           <div className="wrap py-3 lg:hidden">
-            <button type="button" onClick={() => setOpen(true)} className="flex min-h-14 w-full items-center gap-3 rounded-xl bg-white px-4 text-left text-ink">
-              <Search size={21} className="shrink-0 text-mode" aria-hidden />
-              <span className="min-w-0"><span className="block truncate font-semibold">{[f.mode === "louer" ? "Louer" : "Acheter", f.q, f.ville ?? "toute la France"].filter(Boolean).join(", ")}</span>
-                <span className="block text-[0.95rem] leading-tight text-bitume">{f.mode === "acheter" ? "Modifier la recherche" : f.du && f.au ? `Du ${dateShort(f.du)} au ${dateShort(f.au)}` : "Ajouter des dates"}</span></span>
+            <button type="button" onClick={() => setOpen(true)} className="flex min-h-14 w-full items-center gap-3 rounded-control border border-line bg-white px-4 text-left">
+              <Search size={21} className="shrink-0 text-second" aria-hidden />
+              <span className="min-w-0"><span className="block truncate font-medium">{[f.mode === "louer" ? "Louer" : "Acheter", f.q, f.ville ?? "toute la France"].filter(Boolean).join(", ")}</span>
+                <span className="block text-[14px] leading-tight text-second">{f.mode === "acheter" ? "Modifier la recherche" : f.du && f.au ? `Du ${dateShort(f.du)} au ${dateShort(f.au)}` : "Ajouter des dates"}</span></span>
             </button>
           </div>
         )}
@@ -82,31 +82,31 @@ export function Filters({ f, total, today, children }: { f: F; total: number; to
           const du = d.du, au = du && (!d.au || d.au < du) ? addDays(du, 1) : d.au;
           go({ q: d.q?.trim(), ville: d.ville?.trim(), du, au: du ? au : "" });
         }}>
-          <fieldset className="inline-flex rounded-[10px] bg-black/25 p-1 lg:self-end">
+          <fieldset className="switch !bg-line/70 lg:self-end">
             <legend className="sr-only">Louer ou acheter</legend>
             {(["louer", "acheter"] as const).map((m) => (
               <button key={m} type="button" aria-pressed={f.mode === m} onClick={() => go({ mode: m, prix: undefined, du: undefined, au: undefined })}
-                className={`min-h-10 flex-1 rounded-[7px] px-5 font-semibold ${f.mode === m ? "bg-white text-mode" : "hover:bg-white/15"}`}>{m === "louer" ? "Louer" : "Acheter"}</button>
+                className="flex-1">{m === "louer" ? "Louer" : "Acheter"}</button>
             ))}
           </fieldset>
-          <label className="flex-1"><span className="mb-1 block font-medium">Marque ou modèle</span><input name="q" defaultValue={f.q} placeholder="Toutes" className="field" /></label>
-          <label className="flex-1"><span className="mb-1 block font-medium">Ville</span><input name="ville" list="villes" defaultValue={f.ville} placeholder="Toute la France" autoComplete="off" className="field" /></label>
+          <label className="flex-1"><span className="mb-1 block text-[14px] text-muted">Marque ou modèle</span><input name="q" defaultValue={f.q} placeholder="Toutes" className="field" /></label>
+          <label className="flex-1"><span className="mb-1 block text-[14px] text-muted">Ville</span><input name="ville" list="villes" defaultValue={f.ville} placeholder="Toute la France" autoComplete="off" className="field" /></label>
           <datalist id="villes">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
           {f.mode === "louer" && (
             <div className="grid grid-cols-2 gap-3 lg:flex-[1.3]">
-              <label className="min-w-0"><span className="mb-1 block font-medium">Départ</span><input name="du" type="date" min={today} defaultValue={f.du} className="field" /></label>
-              <label className="min-w-0"><span className="mb-1 block font-medium">Retour</span><input name="au" type="date" min={today} defaultValue={f.au} className="field" /></label>
+              <label className="min-w-0"><span className="mb-1 block text-[14px] text-muted">Départ</span><input name="du" type="date" min={today} defaultValue={f.du} className="field" /></label>
+              <label className="min-w-0"><span className="mb-1 block text-[14px] text-muted">Retour</span><input name="au" type="date" min={today} defaultValue={f.au} className="field" /></label>
             </div>
           )}
-          <button className="btn bg-white text-mode hover:bg-priorite hover:text-ink">Rechercher</button>
+          <button className="btn btn-main">Rechercher</button>
         </form>
       </div>
 
-      <div className="wrap grid gap-10 pt-7 lg:grid-cols-[17rem_1fr]">
+      <div className="wrap grid gap-12 pt-8 lg:grid-cols-[256px_1fr]">
         <aside aria-label="Filtres" className="hidden lg:block">{panel}</aside>
         <div>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-[1.75rem]" aria-live="polite">{plural(total, "voiture")} {f.mode === "louer" ? "à louer" : "à vendre"}{f.ville ? `, ${f.ville}` : ""}</h1>
+            <h1 className="text-[28px] leading-tight tracking-[-0.02em]" aria-live="polite">{plural(total, "voiture")} {f.mode === "louer" ? "à louer" : "à vendre"}{f.ville ? `, ${f.ville}` : ""}</h1>
             <div className="flex w-full gap-2 sm:w-auto">
               <button type="button" className="btn btn-line flex-1 lg:hidden" onClick={() => sheet.current?.showModal()}>
                 <SlidersHorizontal size={18} aria-hidden />Filtres{active ? ` (${active})` : ""}
@@ -123,13 +123,13 @@ export function Filters({ f, total, today, children }: { f: F; total: number; to
       </div>
 
       <dialog ref={sheet} aria-label="Filtres" onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}
-        className="mx-auto mb-0 mt-auto max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl bg-white p-0 open:flex">
-        <div className="flex items-center justify-between border-b border-ligne px-5 py-3">
+        className="mx-auto mb-0 mt-auto max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-panel bg-white p-0 open:flex">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3">
           <h2 className="text-2xl">Filtres</h2>
-          <button type="button" className="grid size-11 place-items-center rounded-full hover:bg-brume" aria-label="Fermer les filtres" onClick={() => sheet.current?.close()}><X /></button>
+          <button type="button" className="grid size-11 place-items-center rounded-full hover:bg-surface" aria-label="Fermer les filtres" onClick={() => sheet.current?.close()}><X /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-5">{panel}</div>
-        <div className="border-t border-ligne p-4"><button type="button" className="btn btn-main w-full" onClick={() => sheet.current?.close()}>Voir {plural(total, "voiture")}</button></div>
+        <div className="border-t border-line p-4"><button type="button" className="btn btn-main w-full" onClick={() => sheet.current?.close()}>Voir {plural(total, "voiture")}</button></div>
       </dialog>
     </div>
   );

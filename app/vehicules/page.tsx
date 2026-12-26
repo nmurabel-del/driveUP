@@ -34,7 +34,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       {pages > 1 && (
         <nav aria-label="Pages" className="mt-12 flex items-center justify-center gap-4">
           {f.page > 1 && <Link className="btn btn-line" href={pageHref(f.page - 1)}>Page précédente</Link>}
-          <span className="text-bitume">Page {f.page} sur {pages}</span>
+          <span className="text-second">Page {f.page} sur {pages}</span>
           {f.page < pages && <Link className="btn btn-line" href={pageHref(f.page + 1)}>Page suivante</Link>}
         </nav>
       )}

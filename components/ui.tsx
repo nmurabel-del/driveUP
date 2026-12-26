@@ -4,46 +4,44 @@ import { useRef, useState, useTransition } from "react";
 import { Check, CircleAlert, Star } from "lucide-react";
 import type { RequestStatus, Result } from "@/lib/types";
 import type { Mode } from "@/lib/constants";
-import { CarArt } from "./car-art";
 import { euro } from "@/lib/format";
 
 export function Price({ mode, value, className = "" }: { mode: Mode; value: number; className?: string }) {
-  return <span data-mode={mode} className={`plate ${className}`}>{euro(value)}{mode === "louer" && <small>/ jour</small>}</span>;
+  return <span className={`num whitespace-nowrap font-medium ${className}`}>{euro(value)}{mode === "louer" && <span className="text-[0.85em] font-normal text-muted"> par jour</span>}</span>;
 }
 
-export function Rating({ value, count }: { value: number | null; count: number }) {
+export function Rating({ value, count, short }: { value: number | null; count: number; short?: boolean }) {
   if (!count || value == null) return null;
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium">
-      <Star size={16} className="fill-priorite text-[#a87f00]" aria-hidden />
-      <span className="sr-only">Note : </span>{value.toFixed(1).replace(".", ",")}<span className="font-normal text-bitume">({count} avis)</span>
+    <span className="num inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[15px]">
+      <Star size={14} className="fill-accent text-accent" aria-hidden /><span className="sr-only">Note : </span>{value.toFixed(1).replace(".", ",")}
+      <span className={short ? "sr-only" : "text-muted"}>({count} avis)</span>
     </span>
   );
 }
 
 export function Empty({ title, text, href, cta }: { title: string; text: string; href?: string; cta?: string }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-2xl bg-brume px-6 py-10 sm:px-10">
-      <CarArt body="citadine" color="Blanc" className="mb-2 w-52" />
-      <h2 className="text-2xl">{title}</h2>
-      <p className="max-w-[55ch] text-bitume">{text}</p>
+    <div className="flex flex-col items-start gap-3 rounded-panel bg-surface px-6 py-12 sm:px-12 sm:py-16">
+      <h2 className="text-[28px] leading-tight tracking-[-0.02em]">{title}</h2>
+      <p className="max-w-[55ch] text-second">{text}</p>
       {href && <Link href={href} className="btn btn-main mt-2">{cta}</Link>}
     </div>
   );
 }
 
 const STATUS: Record<RequestStatus, [string, string]> = {
-  pending: ["En attente", "bg-priorite text-ink"], accepted: ["Acceptée", "bg-nationale text-white"],
-  refused: ["Refusée", "bg-stop text-white"], cancelled: ["Annulée", "bg-ligne text-ink"],
+  pending: ["En attente", "bg-accent-soft text-accent-ink"], accepted: ["Acceptée", "bg-[#e3f2ea] text-[#0f5c36]"],
+  refused: ["Refusée", "bg-[#fbeaea] text-[#9d1c1c]"], cancelled: ["Annulée", "bg-surface text-second"],
 };
 export const StatusTag = ({ status }: { status: RequestStatus }) => (
-  <span className={`inline-block rounded-md px-2.5 py-1 text-[0.95rem] font-semibold leading-tight ${STATUS[status][1]}`}>{STATUS[status][0]}</span>
+  <span className={`inline-block rounded-md px-2.5 py-1 text-[14px] font-medium leading-tight ${STATUS[status][1]}`}>{STATUS[status][0]}</span>
 );
 
 export const FormError = ({ children }: { children?: string | null }) =>
   children ? (
-    <p role="alert" className="flex items-start gap-2 rounded-[10px] bg-[#fbe9ea] px-3.5 py-3 font-medium text-[#8f1720]">
-      <CircleAlert size={20} className="mt-0.5 shrink-0" aria-hidden />{children}
+    <p role="alert" className="flex items-start gap-2 rounded-control bg-[#fbeaea] px-3.5 py-3 font-medium text-[#9d1c1c]">
+      <CircleAlert size={18} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden />{children}
     </p>
   ) : null;
 
@@ -70,7 +68,7 @@ export function ActionForm({ action, children, submit, pending: wait = "Un insta
       {children}
       <FormError>{state?.error}</FormError>
       <button className={button} disabled={busy}>{busy ? wait : submit}</button>
-      {done && state?.ok && <p role="status" className="flex items-center gap-2 font-medium text-nationale"><Check size={18} aria-hidden />{done}</p>}
+      {done && state?.ok && <p role="status" className="flex items-center gap-2 font-medium text-good"><Check size={18} aria-hidden />{done}</p>}
     </form>
   );
 }

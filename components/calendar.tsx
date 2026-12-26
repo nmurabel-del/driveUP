@@ -20,23 +20,23 @@ export function Calendar({ today, busy, start, end, onChange }: { today: string;
     if (!start || end || d < start || busy.some((b) => b.start > start && b.start <= d)) onChange(d, "");
     else onChange(start, d);
   };
-  const nav = "grid size-10 place-items-center rounded-full hover:bg-brume disabled:opacity-30";
+  const nav = "grid size-10 place-items-center rounded-full hover:bg-surface disabled:opacity-30";
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
         <button type="button" className={nav} aria-label="Mois précédent" disabled={month <= today.slice(0, 7)} onClick={() => shift(-1)}><ChevronLeft size={20} /></button>
-        <span className="font-semibold first-letter:uppercase" aria-live="polite">{dateFr(first, { month: "long", year: "numeric" })}</span>
+        <span className="font-medium first-letter:uppercase" aria-live="polite">{dateFr(first, { month: "long", year: "numeric" })}</span>
         <button type="button" className={nav} aria-label="Mois suivant" disabled={month >= max.slice(0, 7)} onClick={() => shift(1)}><ChevronRight size={20} /></button>
       </div>
       <div className="grid grid-cols-7 gap-y-1 text-center">
-        {["L", "M", "M", "J", "V", "S", "D"].map((d, i) => <span key={i} aria-hidden className="pb-1 text-[0.9rem] text-bitume">{d}</span>)}
+        {["L", "M", "M", "J", "V", "S", "D"].map((d, i) => <span key={i} aria-hidden className="pb-1 text-[14px] text-second">{d}</span>)}
         {Array.from({ length }, (_, i) => {
           const d = addDays(first, i), off = d < today || d > max || taken(d);
           const edge = d === start || d === end, inside = !!end && d > start && d < end;
           return (
             <button key={d} type="button" disabled={off} onClick={() => choose(d)} style={i ? undefined : { gridColumnStart: offset + 1 }}
               aria-pressed={edge || inside} aria-label={`${dateFr(d, { weekday: "long", day: "numeric", month: "long" })}${taken(d) ? ", déjà réservé" : ""}`}
-              className={`h-11 font-medium tabular-nums ${edge ? "bg-mode text-white" : inside ? "bg-mode-soft" : off ? (taken(d) ? "text-[#8a96a8] line-through" : "text-[#a9b3c1]") : "rounded-lg hover:bg-brume"}
+              className={`h-11 font-medium tabular-nums ${edge ? "bg-accent text-ink" : inside ? "bg-accent-soft" : off ? (taken(d) ? "text-[#8c857f] line-through" : "text-[#b0a9a3]") : "rounded-lg hover:bg-surface"}
                 ${d === start ? "rounded-l-lg" : ""} ${d === end || (d === start && !end) ? "rounded-r-lg" : ""}`}>
               {i + 1}
             </button>
