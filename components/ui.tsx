@@ -52,11 +52,13 @@ export function ActionForm({ action, children, submit, pending: wait = "Un insta
 }) {
   const [busy, start] = useTransition();
   const [state, set] = useState<Result>();
-  const ref = useRef<HTMLFormElement>(null);
+  const ref = useRef<HTMLFormElement>(null), ask = useRef<HTMLDialogElement>(null), agreed = useRef(false);
   return (
     <form ref={ref} className={className} onSubmit={(e) => {
       e.preventDefault();
-      if (busy || (confirm && !window.confirm(confirm))) return;
+      if (busy) return;
+      if (confirm && !agreed.current) return ask.current?.showModal();
+      agreed.current = false;
       const fd = new FormData(e.currentTarget);
       set(undefined);
       start(async () => {
@@ -69,6 +71,15 @@ export function ActionForm({ action, children, submit, pending: wait = "Un insta
       <FormError>{state?.error}</FormError>
       <button className={button} disabled={busy}>{busy ? wait : submit}</button>
       {done && state?.ok && <p role="status" className="flex items-center gap-2 font-medium text-good"><Check size={18} aria-hidden />{done}</p>}
+      {confirm && (
+        <dialog ref={ask} aria-label="Confirmation" className="m-auto w-[min(26rem,calc(100vw-2.5rem))] rounded-panel bg-white p-6 text-ink">
+          <p className="text-lg">{confirm}</p>
+          <div className="mt-6 flex justify-end gap-3">
+            <button type="button" className="btn btn-line" onClick={() => ask.current?.close()}>Garder</button>
+            <button type="button" className="btn btn-ink" onClick={() => { agreed.current = true; ask.current?.close(); ref.current?.requestSubmit(); }}>Confirmer</button>
+          </div>
+        </dialog>
+      )}
     </form>
   );
 }

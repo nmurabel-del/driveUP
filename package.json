@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "db:reset": "node -e \"for (const f of ['driveup.db','driveup.db-wal','driveup.db-shm']) require('fs').rmSync('data/'+f,{force:true})\""
+    "db:reset": "node -e \"for (const f of ['driveup.db','driveup.db-wal','driveup.db-shm']) require('fs').rmSync('data/'+f,{force:true})\"",
+    "demo": "node demo/build.mjs"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^6.0.0",
@@ -22,11 +23,16 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "@noble/hashes": "^2.5.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "buffer": "^6.0.3",
+    "esbuild": "^0.28.2",
+    "postcss": "^8.5.35",
+    "sql.js": "^1.17.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
   }

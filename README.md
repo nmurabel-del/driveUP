@@ -24,6 +24,10 @@ Pour repartir de zéro : arrêter le site, `npm run db:reset`, puis relancer.
 
 Avant une vraie mise en ligne, lancer le site avec `SEED=0` et un dossier `data/` vide : aucun compte de démonstration n'est créé.
 
+### Démo sans serveur
+
+`npm run demo` construit dans `demo/dist` une version qui exécute le vrai code du site dans le navigateur (SQLite compris). Chaque visiteur a ses propres données ; rien n'est partagé entre appareils. Elle sert à montrer le site, pas à le mettre en service.
+
 ## Ce que l'on peut faire
 
 **Louer ou acheter, sans compte**
